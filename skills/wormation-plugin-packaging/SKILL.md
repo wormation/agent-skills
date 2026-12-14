@@ -14,8 +14,8 @@ Only install, enable, sign or change grants when requested.
 ## Build a tenant package
 
 If source changed, run the project's build and tests first. The standalone
-starters use `sh build.sh` and `python3 check.py`; the latter discards its
-temporary bundle. Inspect `manifest.toml` or the JSON manifest: stable ID,
+Hello World templates (`plugin-hello-*`) use `sh build.sh` and `python3 check.py`;
+the latter discards its temporary bundle. Inspect `manifest.toml` or the JSON manifest: stable ID,
 semantic version, exact set of exported `kinds`, and least privileges.
 Use a new filename; `pack` refuses to overwrite a file.
 

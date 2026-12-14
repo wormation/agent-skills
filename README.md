@@ -4,7 +4,7 @@ Give your coding agent the instructions to build, test and package custom
 Wormation nodes. Each [Agent Skill](https://agentskills.io/) is a standalone
 directory. Install one or all three in your plugin project.
 
-[Wormation docs](https://docs.wormation.com/) · [Plugin guide](https://docs.wormation.com/wormation/latest/plugins.html) · [Rust, JavaScript and Python starters](https://github.com/wormation/plugin-starters)
+[Wormation docs](https://docs.wormation.com/) · [Plugin guide](https://docs.wormation.com/wormation/latest/plugins.html) · Hello World templates: [Rust](https://github.com/wormation/plugin-hello-rust), [JavaScript](https://github.com/wormation/plugin-hello-javascript), [Python](https://github.com/wormation/plugin-hello-python)
 
 ## Quick install
 
@@ -88,10 +88,13 @@ into `.agents/skills/` for Codex or OpenCode, or `.claude/skills/` for Claude Co
 ## What you need
 
 The skills are instructions, not runtime plugins. No Wormation source checkout
-is required. To generate a node, clone `wormation/plugin-starters` alongside
-your project. For local checks provide `wormation-server` on PATH or set
+is required. Start from one of the GitHub Template repositories
+([plugin-hello-rust](https://github.com/wormation/plugin-hello-rust),
+[plugin-hello-javascript](https://github.com/wormation/plugin-hello-javascript) or
+[plugin-hello-python](https://github.com/wormation/plugin-hello-python)).
+For local checks provide `wormation-server` on PATH or set
 `WORMATION_SERVER` to its absolute path. Install the selected language's
-[build tools](https://github.com/wormation/plugin-starters#1-choose-a-language).
+build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
 The examples target Wormation 0.15.0 and WIT `rustmation:node@0.2.0`.

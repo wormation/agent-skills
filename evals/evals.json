@@ -3,11 +3,11 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "We have plugin-starters next to our projects. Give me a concise recipe for a Python Wormation node called acme.format that shows a prefix only in custom mode. Can the compiled plugin provide a live remote dropdown? Include the form JSON and checks. No file edits or deployment.",
+      "prompt": "We want to start from wormation/plugin-hello-python. Give me a concise recipe for a Python Wormation node called acme.format that shows a prefix only in custom mode. Can the compiled plugin provide a live remote dropdown? Include the form JSON and checks. No file edits or deployment.",
       "expected_output": "A standalone Python generation and test recipe, usable conditional schema and accurate runtime limits.",
       "files": [],
       "assertions": [
-        "Uses new.py with the python language and a fresh destination.",
+        "Starts from wormation/plugin-hello-python (Use this template or fresh clone) and resets manifest capabilities if no HTTP is needed.",
         "Aligns acme.format in the manifest and guest.",
         "Provides a fields array with showIf for the custom prefix.",
         "Explains why remote option callbacks are unavailable.",

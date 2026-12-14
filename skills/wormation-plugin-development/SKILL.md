@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-development
-description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin-starters projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
+description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
 license: MIT
 ---
 
@@ -11,25 +11,28 @@ type. For an existing project, read its manifest, guest entry point, WIT or SDK
 pin, build script and fixtures before editing. Preserve local changes. Do not
 scaffold over an existing directory.
 
-## Generate a project
+## Start from a template repository
 
 Use the requested language or the existing project's language. For a new project
-without a preference, use Rust. Locate the user's `plugin-starters` checkout
-or use the [release](https://github.com/wormation/plugin-starters/tree/v1.0.0)
-when accessible. Missing repository access? Use the
+without a preference, use Rust. Start from the matching GitHub Template
+repository — [plugin-hello-rust](https://github.com/wormation/plugin-hello-rust),
+[plugin-hello-javascript](https://github.com/wormation/plugin-hello-javascript),
+or [plugin-hello-python](https://github.com/wormation/plugin-hello-python) — via
+**Use this template** or `git clone` into a fresh directory. Missing repository
+access? Use the
 [standalone tutorial](https://docs.wormation.com/wormation/latest/plugin-tutorial.html)
 or matching local Wormation examples. Don't assume a monorepo or remote access.
 
 ```sh
-# From the parent of the starter checkout; substitute javascript or python.
-python3 plugin-starters/new.py rust my-plugin
-cd my-plugin
+# Substitute plugin-hello-javascript or plugin-hello-python for JS or Python.
+git clone --depth 1 https://github.com/wormation/plugin-hello-rust.git my-plugin
+rm -rf my-plugin/.git && cd my-plugin
 ```
 
-Choose a new directory beginning with a lowercase letter, at most 40 characters,
-using lowercase letters, digits, `-` and `_`. The generator combines common
-files and the selected language. Copying a language directory alone omits the
-manifest and checks.
+Rename `id`, `kinds`, `display_name`, and (for Rust) `Cargo.toml` package name
+before distributing. If your node needs no outbound HTTP calls or credentials,
+reset `hosts = []` and `http_credential = false` in `manifest.toml` and remove
+the Postman Echo helper.
 
 ## Implement the guest
 
@@ -66,9 +69,9 @@ python3 check.py
 Use `wormation-server` on PATH or set `WORMATION_SERVER` to an absolute path.
 Rust requires `wasm32-unknown-unknown` and `wasm-tools component new` after
 building the cdylib. JS uses jco with `--disable all`; Python uses
-componentize-py with `--stub-wasi`. The starter scripts supply the flags.
+componentize-py with `--stub-wasi`. The template `build.sh` scripts supply the flags.
 Use `plugin.wasm`, not the Rust core module.
 
 Report the changed files, kind, component path, checks and limitations. The
-starter's tests use a temporary package; create a persistent bundle only when
+template `check.py` script uses a temporary package; create a persistent bundle only when
 requested. See the [plugin guide](https://docs.wormation.com/wormation/latest/plugins.html).
