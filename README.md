@@ -6,33 +6,53 @@ directory. Install one or all three in your plugin project.
 
 [Wormation docs](https://docs.wormation.com/) · [Plugin guide](https://docs.wormation.com/wormation/latest/plugins.html) · [Rust, JavaScript and Python starters](https://github.com/wormation/plugin-starters)
 
+## Quick install
+
+From your plugin project root, run this command with Node.js and npm installed:
+
+```sh
+npx skills add wormation/agent-skills
+```
+
+Choose the skills and coding agents you want when prompted. Select **Project**
+for this repository or **Global** to use the skills across projects. Start a
+new agent session and try one of the prompts below.
+
+## Available skills
+
 | Skill | Example request |
 |---|---|
 | [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Create a Python node that normalizes email addresses. Preserve other fields and test it with two items. |
 | [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Show a prefix only in custom mode. Verify the saved node ignores the hidden prefix in standard mode. |
 | [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Build and test a `.wormation-plugin` bundle for one tenant. Explain how to keep the previous version running. |
 
-## Install
+## Installation options
 
-From your project root, choose the skill directory supported by your agent.
-Use `.agents/skills` for Codex or OpenCode, or `.claude/skills` for Claude Code.
-The example keeps the clone outside your project and skips existing skills.
+Install all three skills for OpenCode in the current project without prompts:
 
 ```sh
-git clone https://github.com/wormation/agent-skills.git ../agent-skills
-dest=.agents/skills
-mkdir -p "$dest"
-for skill in ../agent-skills/skills/wormation-plugin-*; do
-  if [ ! -e "$dest/${skill##*/}" ]; then
-    cp -R "$skill" "$dest/"
-  fi
-done
+npx skills add wormation/agent-skills --project --skill '*' --agent opencode --yes
 ```
 
-If you already cloned the repository, skip the first command. For one skill,
-copy just its directory. Start a new agent session in the project and ask one
-of the example questions above. For updates, pull the checkout and review
-differences before replacing local copies.
+Replace `opencode` with `claude-code` or `codex` to target another agent.
+Replace `--project` with `--global` for a user-wide installation.
+
+```sh
+# Preview available skills without installing anything
+npx skills add wormation/agent-skills --list
+
+# Install only the packaging skill
+npx skills add wormation/agent-skills --skill wormation-plugin-packaging
+
+# Check installed skills
+npx skills list
+
+# Update only this project's Wormation skills
+npx skills update --project --source wormation/agent-skills
+```
+
+Prefer a manual install? Copy the desired directories from [skills/](skills/)
+into `.agents/skills/` for Codex or OpenCode, or `.claude/skills/` for Claude Code.
 
 ## What you need
 
