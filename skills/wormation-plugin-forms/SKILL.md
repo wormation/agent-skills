@@ -1,0 +1,59 @@
+---
+name: wormation-plugin-forms
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use when a plugin needs custom fields, selects, switches, dependent visibility, dynamic choices, validation or a new widget without rebuilding the Wormation Admin UI.
+license: MIT
+---
+
+# Configure a compiled node
+
+Inspect the guest descriptor and the target Wormation version. The 0.15.0
+host reads a JSON string from `config-schema` and delivers it to the editor
+through `ListNodeTypes`. The browser renders known controls. The WASM guest
+does not run in the browser. Edit the guest source and rebuild the component;
+don't modify the web application for a supported field.
+
+## Map the requested behavior
+
+Use unique field names, readable labels and defaults with matching JSON types.
+Serialize the following object once, using the guest's binding conventions:
+
+```json
+{
+  "fields": [
+    {"name":"mode","label":"Greeting mode","type":"select","default":"standard",
+     "options":[{"value":"standard","label":"Standard"},{"value":"custom","label":"Custom"}]},
+    {"name":"prefix","label":"Custom prefix","type":"string","showIf":{"mode":["custom"]}},
+    {"name":"uppercase","label":"Uppercase","type":"boolean","default":false}
+  ]
+}
+```
+
+- `string` is a text input, `boolean` a switch, `select` uses static label/value
+  pairs. `keyValue` stores rows like `[{"name":"language","value":"en"}]`.
+  Several `showIf` keys are AND conditions. Keep the serialized form under 32 KiB.
+- Apply defaults and validate again in `execute`. For the example, require a
+  nonblank prefix only in custom mode. Ignore stale hidden values in standard
+  mode. A successful save does not establish that the guest accepts the config.
+- Under WIT `rustmation:node@0.2.0`, `output-ports` controls connections.
+  There is no guest callback for browser events, fetching choices or live
+  validation. An unknown field type may show a label without an input.
+  For a finite choice set use conditional selects. For a novel widget or
+  live data, explain the required host renderer or authorized lookup API.
+  Don't invent a schema property or inject browser code.
+
+## Verify both layers
+
+1. Build the component. Use `wormation-server plugin test plugin.wasm --items
+   items.json --config config.json` for each case. With input `[{"name":"Ada"}]`
+   expect `Hello Ada` by default, `WELCOME ADA` for custom `Welcome` with
+   uppercase on, `Hello Ada` after returning to standard with the old prefix
+   and uppercase off, and a configuration error for a blank custom prefix.
+2. When installation is requested, upload a new package version in a test tenant
+   and enable it. Save any open draft and reload the editor. Verify controls,
+   toggle dependencies, save, reopen and execute. Keep the old version enabled
+   to check that an existing draft stays pinned. Directory plugins instead
+   require a restart on the server and every worker.
+3. Report observed editor and worker behavior separately. If only CLI access
+   is available, state which browser checks remain unverified.
+
+[Wormation plugin documentation](https://docs.wormation.com/wormation/latest/plugins.html)

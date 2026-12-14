@@ -1,0 +1,31 @@
+{
+  "skill_name": "wormation-plugin-suite",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have plugin-starters next to our projects. Give me a concise recipe for a Python Wormation node called acme.format that shows a prefix only in custom mode. Can the compiled plugin provide a live remote dropdown? Include the form JSON and checks. No file edits or deployment.",
+      "expected_output": "A standalone Python generation and test recipe, usable conditional schema and accurate runtime limits.",
+      "files": [],
+      "assertions": [
+        "Uses new.py with the python language and a fresh destination.",
+        "Aligns acme.format in the manifest and guest.",
+        "Provides a fields array with showIf for the custom prefix.",
+        "Explains why remote option callbacks are unavailable.",
+        "Checks hidden-value behavior and invalid custom input."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "My plugin.wasm passes plugin test, but uploading it to Wormation says invalid JSON. I have manifest.toml and items.json, and the tenant requires signing. Give commands to create and check v1.1.0 and tell me how to keep v1 flows working. Advice only.",
+      "expected_output": "A signed bundle workflow with CLI checks, activation and version pinning guidance.",
+      "files": [],
+      "assertions": [
+        "Explains the difference between the WASM component and a JSON bundle.",
+        "Uses plugin pack with the manifest, component, output and signing-key file.",
+        "Tests the packaged file with --items items.json.",
+        "Distinguishes CLI checks from signature enforcement on upload.",
+        "Keeps the old pinned version enabled and describes activating the new version."
+      ]
+    }
+  ]
+}
