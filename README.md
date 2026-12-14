@@ -8,6 +8,37 @@ directory. Install one or all three in your plugin project.
 
 ## Quick install
 
+### Claude Code marketplace
+
+Install all three skills as one Claude Code plugin. Run this inside Claude Code
+2.1.275 or later:
+
+```text
+/plugin install plugin-tools --marketplace wormation/agent-skills
+```
+
+Alternatively, add the marketplace first, then install the plugin:
+
+```text
+/plugin marketplace add wormation/agent-skills
+/plugin install plugin-tools@wormation
+```
+
+Run `/reload-plugins` or start a new session. Claude can select a skill based
+on your request, or you can invoke one directly:
+
+```text
+/plugin-tools:wormation-plugin-development Create a Python node that normalizes email addresses.
+/plugin-tools:wormation-plugin-forms Add a prefix field that appears only in custom mode.
+/plugin-tools:wormation-plugin-packaging Build and test a tenant package.
+```
+
+To update from your terminal, run `claude plugin marketplace update wormation`
+followed by `claude plugin update plugin-tools@wormation`. Use one installation method per
+agent to avoid duplicate skills.
+
+### Individual skills and other agents
+
 From your plugin project root, run this command with Node.js and npm installed:
 
 ```sh
@@ -26,7 +57,7 @@ new agent session and try one of the prompts below.
 | [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Show a prefix only in custom mode. Verify the saved node ignores the hidden prefix in standard mode. |
 | [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Build and test a `.wormation-plugin` bundle for one tenant. Explain how to keep the previous version running. |
 
-## Installation options
+## `npx skills` installation options
 
 Install all three skills for OpenCode in the current project without prompts:
 
@@ -76,6 +107,15 @@ Validate the directory layout and frontmatter with the reference CLI:
 for skill in skills/*; do
   uvx --from skills-ref==0.1.1 agentskills validate "$skill" || exit 1
 done
+```
+
+The Claude Code marketplace and `npx skills` share the same `skills/` directory.
+When releasing changed skills, bump `version` in `.claude-plugin/plugin.json`
+and validate both manifests:
+
+```sh
+claude plugin validate --strict .claude-plugin/marketplace.json
+claude plugin validate --strict .claude-plugin/plugin.json
 ```
 
 MIT licensed. See [LICENSE](LICENSE).

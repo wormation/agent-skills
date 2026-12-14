@@ -1,0 +1,12 @@
+{
+  "name": "plugin-tools",
+  "version": "1.0.0",
+  "description": "Build Wormation WASM nodes, design configuration forms and ship versioned plugin packages.",
+  "author": {
+    "name": "Wormation",
+    "url": "https://github.com/wormation"
+  },
+  "homepage": "https://docs.wormation.com/wormation/latest/plugins.html",
+  "repository": "https://github.com/wormation/agent-skills",
+  "license": "MIT"
+}

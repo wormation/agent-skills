@@ -1,0 +1,15 @@
+{
+  "name": "wormation",
+  "description": "Claude Code skills for developers building Wormation plugins.",
+  "owner": {
+    "name": "Wormation",
+    "url": "https://github.com/wormation"
+  },
+  "plugins": [
+    {
+      "name": "plugin-tools",
+      "source": "./",
+      "description": "Build Wormation WASM nodes, design configuration forms and ship versioned plugin packages."
+    }
+  ]
+}
