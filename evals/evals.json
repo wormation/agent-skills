@@ -64,6 +64,18 @@
         "Checks the CLI, CI packer and verifier, servers and workers.",
         "Preserves existing signed components and uses a new package version for rebuilt artifacts."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "I'm building a Wormation plugin for a self-hosted shop system. Every customer runs their own shop on their own domain, and I want one marketplace package that works for all of them, with a token per shop. How should the manifest look? Advice only.",
+      "expected_output": "Recommend a credential type without origin and hosts_from_credentials (or tenant_hosts) instead of placeholder hosts or wildcards.",
+      "files": [],
+      "assertions": [
+        "Omits origin from the credential type and uses hosts_from_credentials = true (Wormation v0.19.0+), mentioning tenant_hosts (v0.18.0+) as the administrator-listed alternative.",
+        "Explains that each credential stores its Service URL and the plugin may call only the selected credential's origin.",
+        "Does not suggest wildcard hosts, placeholder hosts or repacking per customer.",
+        "Notes that the node's base URL must match the credential's Service URL and that release CI needs Action v1.2.0+."
+      ]
     }
   ]
 }

@@ -105,6 +105,23 @@ Declare exactly the referenced fields. The worker applies auth; omit `credential
 from the guest schema and authentication headers from `http-fetch`. Test on an
 approved tenant, including missing credentials and a wrong-origin request.
 
+### Connect to self-hosted services
+
+If each installation has its own host (a shop system, self-managed GitLab),
+omit `origin` from the credential type and leave `hosts` empty:
+
+- **v0.19.0+:** `hosts_from_credentials = true`. Each credential stores a
+  *Service URL*, any public HTTPS origin. On each run the plugin may call the
+  URL of the credential selected on the node. Nothing to approve per host.
+- **v0.18.0+:** `tenant_hosts = true`. The administrator lists exact host names
+  under Manage capabilities; Service URLs must be on them. Also works with
+  `http_credential = true`, e.g. for OAuth 2 client credentials.
+
+Both may be set. A fixed `origin` still needs its exact host in `hosts`, and
+`origin` is reserved as a field name. Read the base URL from node config and
+document that it must equal the credential's Service URL: the guest never sees
+the credential, and an authenticated request to another origin fails.
+
 ## Verify the requested behavior
 
 Replace greeting-specific expectations in `check.py`, `items.json`, `config.json`

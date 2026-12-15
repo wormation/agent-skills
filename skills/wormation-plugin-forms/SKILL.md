@@ -57,6 +57,10 @@ HTTP grant. Verify the approved host and type in Manage capabilities. Use +
 on a bound node, confirm the version and destination, test if `test_path` is
 present and save. Check that unbound nodes have no picker and that an optional
 selection can be cleared. A new package version needs a new credential.
+For a type without `origin` (`tenant_hosts` or `hosts_from_credentials`), the
+editor adds a required *Service URL* field. Don't add a guest field for the
+credential's URL; if the guest needs a base URL, keep it a normal config field
+and explain that it must match the selected credential.
 
 ## Verify both layers
 

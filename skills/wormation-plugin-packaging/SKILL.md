@@ -77,10 +77,19 @@ if a test path is declared. For an upgrade, create and select a new credential
 in a draft; existing selections remain pinned to the old version. Remove
 dependent credentials before uninstalling a retired version.
 
+`tenant_hosts` needs v0.18.0+ and `hosts_from_credentials` v0.19.0+; older
+packers reject them as unknown fields. With `hosts_from_credentials`, approve
+only the type: there is no host to approve, and a credential's Service URL may
+be any public HTTPS origin. With `tenant_hosts`, add the exact host names under
+Manage capabilities before approving the type. For a failed authenticated call,
+compare the node's base URL with the credential's Service URL. Private
+networks stay blocked for tenant packages in every mode.
+
 For CI, check the `host.sh` pin of the selected `wormation/plugin-release-action`
 release. Both its packer and its independent verifier must understand the new
-manifest. Use Action v1.1.0 or later with Wormation v0.17.1, or use a matching
-local `wormation-server plugin pack` and direct upload.
+manifest. Use Action v1.1.0+ with Wormation v0.17.1 for credentials and
+v1.2.0+ (Wormation v0.19.0) for `tenant_hosts` or `hosts_from_credentials`,
+or use a matching local `wormation-server plugin pack` and direct upload.
 
 ## Diagnose the first failing stage
 
