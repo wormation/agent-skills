@@ -53,7 +53,41 @@ chat. Changing the component or manifest requires signing again.
   configuration and connections and test before publishing. Keep the old version
   enabled while flows or runs depend on it.
 
+## Check credential compatibility
+
+On 0.15.0 use `http_credential = true` with at least one exact hostname
+in `hosts`. The grant covers every kind in the tenant package version.
+Directory loading has no saved credential grant. For a missing picker,
+check the pinned version and its approvals. For a failed call, compare
+the request's scheme, hostname and port with the credential's exact origin.
+Verify with a dummy credential in an authorized test tenant.
+
+If `credential_types` or `credential_bindings` fails as an unknown field,
+check the packer and deployment versions. These keys require v0.17.0+;
+0.15.0 and 0.16.0 reject them. Don't silently replace a required per-kind binding
+with optional package-wide access. Explain the difference before repacking.
+
+On v0.17.0+, check that every type has a binding, each kind appears at most
+once, and `http_credential` is false or omitted. Upgrade all servers and
+workers before activation. At least one worker must be live and all must
+report support. Under **Manage capabilities** check the fields, strategy,
+destination, test path and affected nodes. Approve both the exact host and
+each needed type separately. Test via the node's inline credential editor
+if a test path is declared. For an upgrade, create and select a new credential
+in a draft; existing selections remain pinned to the old version. Remove
+dependent credentials before uninstalling a retired version.
+
+For CI, check the `host.sh` pin of the selected `wormation/plugin-release-action`
+release. Both its packer and its independent verifier must understand the new
+manifest. Use Action v1.1.0 or later with Wormation v0.17.1, or use a matching
+local `wormation-server plugin pack` and direct upload.
+
 ## Diagnose the first failing stage
+
+Run `wasm-tools component wit plugin.wasm` to inspect the compiled namespace.
+New guests export `wormation:node/node@0.2.0`. A host pinned to the original
+v0.17.0 tag still expects `rustmation:node/node@0.2.0`; update the CLI, CI
+verifier, servers and workers together. The newer host accepts both namespaces.
 
 Check component conversion and WIT imports for load errors; manifest kinds,
 signature policy, immutable version conflicts and the 24 MiB component limit

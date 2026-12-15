@@ -97,8 +97,10 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-The examples target Wormation 0.15.0 and WIT `rustmation:node@0.2.0`.
-Check the target SDK and manifest before using a different version.
+The v0.17.1 SDK uses WIT `wormation:node@0.2.0`. For older hosts, match the
+namespace in the target checkout's `crates/plugin-sdk/wit/node.wit`. Plugin-defined credentials
+require Wormation **v0.17.0** or a matching development build. The skills
+also cover the generic HTTP credential available on v0.15.0 and v0.16.0.
 
 ## Contributing
 

@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-forms
-description: Design and verify configuration forms for compiled Wormation WASM nodes. Use when a plugin needs custom fields, selects, switches, dependent visibility, dynamic choices, validation or a new widget without rebuilding the Wormation Admin UI.
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use when a plugin needs credential pickers, custom fields, selects, switches, dependent visibility, dynamic choices, validation or a new widget without rebuilding the Wormation Admin UI.
 license: MIT
 ---
 
@@ -34,12 +34,29 @@ Serialize the following object once, using the guest's binding conventions:
 - Apply defaults and validate again in `execute`. For the example, require a
   nonblank prefix only in custom mode. Ignore stale hidden values in standard
   mode. A successful save does not establish that the guest accepts the config.
-- Under WIT `rustmation:node@0.2.0`, `output-ports` controls connections.
+- Under WIT `wormation:node@0.2.0`, `output-ports` controls connections.
   There is no guest callback for browser events, fetching choices or live
   validation. An unknown field type may show a label without an input.
   For a finite choice set use conditional selects. For a novel widget or
   live data, explain the required host renderer or authorized lookup API.
   Don't invent a schema property or inject browser code.
+
+## Separate credentials from node settings
+
+For an API key, use the saved credential editor. A masked or hidden config
+field still stores its value in the flow. On 0.15.0 the host injects the
+optional `credential` picker for every kind after a tenant admin grants
+`http_credential` and the requested host. Reserve that name in guest forms.
+Check the picker in the enabled tenant, not with offline `plugin test`.
+
+On v0.17.0+ tenant packages, define `credential_types` and `credential_bindings`
+in the manifest for service-specific fields. Bind only the kinds that need the
+picker. `required` defaults to true. Each declared field has `name`, `label`
+and `secret`; only a Basic username is public. Do not mix this with the generic
+HTTP grant. Verify the approved host and type in Manage capabilities. Use +
+on a bound node, confirm the version and destination, test if `test_path` is
+present and save. Check that unbound nodes have no picker and that an optional
+selection can be cleared. A new package version needs a new credential.
 
 ## Verify both layers
 

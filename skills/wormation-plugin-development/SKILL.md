@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-development
-description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
+description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin credentials, authenticated HTTP calls, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
 license: MIT
 ---
 
@@ -40,9 +40,10 @@ the Postman Echo helper.
    `ai`, `vector`, `tenantpkg` and `integration`. Match **all** exported kinds
    in `manifest.toml`. Keep the package ID stable across upgrades. Pure transforms
    need `hosts = []` and `http_credential = false`.
-2. Edit `src/lib.rs`, `guest.js` or `guest.py`. For Wormation 0.15.0 the WIT
-   package is `rustmation:node@0.2.0`, world `plugin`. Keep the historical
-   package name. Verify other versions against their actual bindings.
+2. Edit `src/lib.rs`, `guest.js` or `guest.py`. The current WIT package is
+   `wormation:node@0.2.0`, world `plugin`. Match the target host's WIT and SDK:
+   older checkouts use `rustmation:node@0.2.0`. When migrating, regenerate
+   bindings, update guest imports and use a packer that supports the new namespace.
 3. Implement `descriptors`, `output-ports` and `execute` using the language
    bindings. Return a JSON **string** containing `fields` for `config-schema`.
    Set guest defaults even when the editor also supplies them. Reject invalid
@@ -54,6 +55,55 @@ the Postman Echo helper.
    descriptor flag and ensure port discovery and execution agree for every config.
 5. Instances are fresh per execution. Use only declared host imports (logging
    and HTTP); no direct WASI filesystem, process, network or secret access.
+
+## Authenticate an API call
+
+Check the target host's manifest reference, not just its WIT version.
+Wormation 0.15.0 supports a saved HTTP credential for tenant packages.
+For example, set these top-level keys in `manifest.toml`:
+
+```toml
+hosts = ["api.acme.example"]
+http_credential = true
+```
+
+After admin approval, select a saved credential for `https://api.acme.example`
+on the node. Call `http-fetch` without an auth header; the host applies the
+credential at its exact origin. Keep tokens out of config, fixtures and logs.
+The optional picker applies to every kind. Split packages for different grants.
+
+For **Wormation v0.17.0+**, use this alternative for a dedicated service
+credential. Check the packer, server and workers, since the WIT is unchanged.
+Replace the generic grant; do not combine this with `http_credential = true`.
+
+```toml
+id = "acme"
+version = "1.0.0"
+kinds = ["acme.orders", "acme.format"]
+hosts = ["api.acme.example"]
+
+[[credential_types]]
+id = "account"
+label = "Acme API"
+origin = "https://api.acme.example"
+fields = [{ name = "api_key", label = "Access token", secret = true }]
+auth = { kind = "bearer", token = "api_key" }
+test_path = "/v1/me"
+
+[[credential_bindings]]
+type = "account"
+kinds = ["acme.orders"]
+required = true
+```
+
+Only orders receives the picker. Each kind may have one binding. Bind multiple
+kinds to share a type. Omit `test_path` unless the service offers a read-only
+GET with 2xx success. For header auth use `{ kind = "header", name = "X-Api-Key",
+value = "api_key" }`. For Basic, reference a public username field and secret
+password field, e.g. `{ kind = "basic", username = "user", password = "password" }`.
+Declare exactly the referenced fields. The worker applies auth; omit `credential`
+from the guest schema and authentication headers from `http-fetch`. Test on an
+approved tenant, including missing credentials and a wrong-origin request.
 
 ## Verify the requested behavior
 

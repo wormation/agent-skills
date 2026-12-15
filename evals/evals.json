@@ -26,6 +26,44 @@
         "Distinguishes CLI checks from signature enforcement on upload.",
         "Keeps the old pinned version enabled and describes activating the new version."
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "We run Wormation 0.15.0. Our tenant plugin exports acme.orders and acme.format. Only orders should require an Acme API token. The packer rejects credential_types. Can we add a password field instead? Explain the supported setup and how to verify it. Advice only.",
+      "expected_output": "A version-aware explanation of host-managed credentials, grant scope and the limits of the current manifest.",
+      "files": [],
+      "assertions": [
+        "Identifies custom credential declarations as unsupported on 0.15.0.",
+        "Keeps secrets out of guest configuration and uses host-managed HTTP authentication.",
+        "Requires an exact host, http_credential and tenant approval.",
+        "Explains that the picker is optional and package-wide; recommends separate packages for different permissions without claiming this enforces a required selection.",
+        "Distinguishes offline CLI tests from verifying the picker and authenticated call in a test tenant."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Our Wormation v0.17.0 tenant plugin exports acme.orders and acme.format. Only orders requires an X-Api-Key at https://api.acme.example with GET /me for testing. Show the manifest and explain activation, inline testing and upgrading to the next package version. Advice only.",
+      "expected_output": "A per-kind header recipe, explicit version-specific approvals and a tenant test procedure.",
+      "files": [],
+      "assertions": [
+        "Declares an exact host, HTTPS origin, secret field, header strategy and test_path without enabling generic http_credential.",
+        "Binds the required credential only to acme.orders.",
+        "Leaves credential injection to the host.",
+        "Approves both host and type, then creates and tests a credential inline.",
+        "Requires a fresh credential selection for the upgraded version and preserves pinned old deployments."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The latest Hello World JavaScript template builds but the plugin packer from the original Wormation v0.17.0 tag cannot link wormation:node/host@0.2.0. How do I verify and fix this while keeping already installed plugins working? Advice only.",
+      "expected_output": "Diagnose the WIT namespace mismatch and coordinate compatible tooling and runtime upgrades.",
+      "files": [],
+      "assertions": [
+        "Checks wasm-tools component wit and the target host WIT, including namespace and version.",
+        "Explains that the original tag expects rustmation:node and the updated host supports both namespaces.",
+        "Checks the CLI, CI packer and verifier, servers and workers.",
+        "Preserves existing signed components and uses a new package version for rebuilt artifacts."
+      ]
     }
   ]
 }
