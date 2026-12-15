@@ -1,6 +1,6 @@
 {
   "name": "plugin-tools",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Build Wormation WASM nodes, design configuration forms and ship versioned plugin packages.",
   "author": {
     "name": "Wormation",

@@ -122,6 +122,31 @@ Both may be set. A fixed `origin` still needs its exact host in `hosts`, and
 document that it must equal the credential's Service URL: the guest never sees
 the credential, and an authenticated request to another origin fails.
 
+### Add package and node icons
+
+On **Wormation v0.20.0+** a tenant package can ship up to eight SVG icons. Add
+them to `manifest.toml` and choose the package icon:
+
+```toml
+icon = "plugin:acme"        # or a built-in name such as "globe"
+
+[icons]
+acme = "assets/acme.svg"    # relative to manifest.toml
+```
+
+In `descriptors()`, set a node's `icon` to `plugin:acme` for a package icon or
+to a built-in Lucide name or `brand:<name>`. Every `plugin:` name must be
+declared under `[icons]`, or packing and installation fail. Icon names are
+kebab-case, at most 32 characters.
+
+Draw plain vector shapes only: a root `<svg>` with a `viewBox`, and `g`,
+`path`, `circle`, `ellipse`, `rect`, `line`, `polyline` and `polygon`. Colours
+are `none`, `currentColor` or hex. `script`, `style`, `image`, `use`, `defs`,
+gradients, `text` and `url(…)` reject the package; titles, IDs and editor
+metadata are removed. Each icon may have at most 8 KiB of markup. Use
+`currentColor` with `fill="none" stroke="currentColor" stroke-width="2"` to
+follow the theme, or hex colours to keep a logo's brand colours.
+
 ## Verify the requested behavior
 
 Replace greeting-specific expectations in `check.py`, `items.json`, `config.json`

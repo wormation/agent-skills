@@ -101,7 +101,8 @@ The v0.17.1 SDK uses WIT `wormation:node@0.2.0`. For older hosts, match the
 namespace in the target checkout's `crates/plugin-sdk/wit/node.wit`. Plugin-defined credentials
 require Wormation **v0.17.0** or a matching development build. Destinations
 approved by the administrator (`tenant_hosts`) need **v0.18.0**, destinations
-taken from credentials (`hosts_from_credentials`) **v0.19.0**. The skills
+taken from credentials (`hosts_from_credentials`) **v0.19.0**, package and
+node icons **v0.20.0**. The skills
 also cover the generic HTTP credential available on v0.15.0 and v0.16.0.
 
 ## Contributing

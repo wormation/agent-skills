@@ -76,6 +76,18 @@
         "Does not suggest wildcard hosts, placeholder hosts or repacking per customer.",
         "Notes that the node's base URL must match the credential's Service URL and that release CI needs Action v1.2.0+."
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Our Wormation plugin for the vash API should show the vash logo in the node palette and on the Plugins page instead of a generic icon. The logo is an SVG exported from Inkscape. How do I add it? Advice only.",
+      "expected_output": "Add the SVG under [icons] in manifest.toml, set icon = \"plugin:<name>\" for the package and the node descriptors, and clean the SVG to the allowed shapes.",
+      "files": [],
+      "assertions": [
+        "Declares the file under [icons] relative to manifest.toml and uses plugin:<name> for the package icon and the node descriptor's icon.",
+        "Explains that only plain shapes with hex, none or currentColor colours are allowed, and that Inkscape metadata is removed while text, gradients, images, styles or scripts reject the package.",
+        "States that icons need Wormation v0.20.0+ on the packer, servers and workers and release CI needs Action v1.3.0+.",
+        "Notes that icons are signed with the manifest, so changing the logo needs a new package version."
+      ]
     }
   ]
 }

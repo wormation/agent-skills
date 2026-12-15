@@ -85,11 +85,18 @@ Manage capabilities before approving the type. For a failed authenticated call,
 compare the node's base URL with the credential's Service URL. Private
 networks stay blocked for tenant packages in every mode.
 
+`icon` and `[icons]` need v0.20.0+ on the packer, servers and workers; older
+hosts reject them as unknown fields. `plugin pack` reads each icon file
+relative to the manifest, checks it and embeds cleaned SVG markup, so bundles
+never carry paths. If packing fails, read the error: it names the element or
+attribute that is not allowed, or the `plugin:` name missing from `[icons]`.
+Icons are signed with the manifest, so changing one needs a new version.
+
 For CI, check the `host.sh` pin of the selected `wormation/plugin-release-action`
 release. Both its packer and its independent verifier must understand the new
 manifest. Use Action v1.1.0+ with Wormation v0.17.1 for credentials and
 v1.2.0+ (Wormation v0.19.0) for `tenant_hosts` or `hosts_from_credentials`,
-or use a matching local `wormation-server plugin pack` and direct upload.
+v1.3.0+ (Wormation v0.20.0) for icons, or use a matching local `wormation-server plugin pack` and direct upload.
 
 ## Diagnose the first failing stage
 
