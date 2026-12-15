@@ -59,8 +59,13 @@ present and save. Check that unbound nodes have no picker and that an optional
 selection can be cleared. A new package version needs a new credential.
 For a type without `origin` (`tenant_hosts` or `hosts_from_credentials`), the
 editor adds a required *Service URL* field. Don't add a guest field for the
-credential's URL; if the guest needs a base URL, keep it a normal config field
-and explain that it must match the selected credential.
+credential's URL. On v0.22.0+ put connection settings (region, account, store)
+into the credential type as public fields, with `options` for a select, and set
+`expose = true`; the guest reads them from `config.credential`, so the node form
+keeps only per-node settings. Give connection fields a `description` and a
+neutral `placeholder`, and use `service_url` to name the URL the way the vendor
+does (e.g. "REST endpoint"). On older hosts keep a base URL config field and
+explain that it must match the selected credential.
 
 ## Verify both layers
 

@@ -102,7 +102,9 @@ namespace in the target checkout's `crates/plugin-sdk/wit/node.wit`. Plugin-defi
 require Wormation **v0.17.0** or a matching development build. Destinations
 approved by the administrator (`tenant_hosts`) need **v0.18.0**, destinations
 taken from credentials (`hosts_from_credentials`) **v0.19.0**, package and
-node icons **v0.20.0**. The skills
+node icons **v0.20.0**, credential reuse across versions **v0.21.0**,
+connection credentials (`expose`, connection fields, OAuth 2 client
+credentials) and linked development directories **v0.22.0**. The skills
 also cover the generic HTTP credential available on v0.15.0 and v0.16.0.
 
 ## Contributing

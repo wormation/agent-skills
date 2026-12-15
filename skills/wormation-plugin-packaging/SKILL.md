@@ -73,9 +73,12 @@ workers before activation. At least one worker must be live and all must
 report support. Under **Manage capabilities** check the fields, strategy,
 destination, test path and affected nodes. Approve both the exact host and
 each needed type separately. Test via the node's inline credential editor
-if a test path is declared. For an upgrade, create and select a new credential
-in a draft; existing selections remain pinned to the old version. Remove
-dependent credentials before uninstalling a retired version.
+if a test path is declared. For an upgrade, existing selections remain pinned to
+the old version. On v0.21.0+ an administrator can reuse compatible credentials
+under **Manage capabilities → Reuse existing credentials** instead of creating
+new ones; a changed field, strategy, destination policy or test path makes a
+credential incompatible. Then switch the node to the new version in a draft.
+Remove dependent credentials before uninstalling a retired version.
 
 `tenant_hosts` needs v0.18.0+ and `hosts_from_credentials` v0.19.0+; older
 packers reject them as unknown fields. With `hosts_from_credentials`, approve
@@ -84,6 +87,15 @@ be any public HTTPS origin. With `tenant_hosts`, add the exact host names under
 Manage capabilities before approving the type. For a failed authenticated call,
 compare the node's base URL with the credential's Service URL. Private
 networks stay blocked for tenant packages in every mode.
+
+Connection fields (`required`, `default`, `options`, `description`,
+`placeholder`), `expose`, `service_url`, several bindings per kind and the
+`oauth2_client_credentials` strategy need v0.22.0+; older packers reject them
+as unknown fields or duplicate bindings. Users can change a credential's
+Service URL only by entering its secrets again in the same save.
+Approve the OAuth token URL's host together with the type: without it the type
+stays unavailable and the worker never contacts the token URL. A failed token
+exchange shows as a connection-test or execution error naming the token request.
 
 `icon` and `[icons]` need v0.20.0+ on the packer, servers and workers; older
 hosts reject them as unknown fields. `plugin pack` reads each icon file
@@ -96,7 +108,9 @@ For CI, check the `host.sh` pin of the selected `wormation/plugin-release-action
 release. Both its packer and its independent verifier must understand the new
 manifest. Use Action v1.1.0+ with Wormation v0.17.1 for credentials and
 v1.2.0+ (Wormation v0.19.0) for `tenant_hosts` or `hosts_from_credentials`,
-v1.3.0+ (Wormation v0.20.0) for icons, or use a matching local `wormation-server plugin pack` and direct upload.
+v1.3.0+ (Wormation v0.20.0) for icons, v1.4.0+ (Wormation v0.22.0) for
+connection fields, `expose` and OAuth, or use a matching local
+`wormation-server plugin pack` and direct upload.
 
 ## Diagnose the first failing stage
 

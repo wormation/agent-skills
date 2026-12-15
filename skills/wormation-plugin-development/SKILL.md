@@ -118,9 +118,75 @@ omit `origin` from the credential type and leave `hosts` empty:
   `http_credential = true`, e.g. for OAuth 2 client credentials.
 
 Both may be set. A fixed `origin` still needs its exact host in `hosts`, and
-`origin` is reserved as a field name. Read the base URL from node config and
-document that it must equal the credential's Service URL: the guest never sees
-the credential, and an authenticated request to another origin fails.
+`origin` is reserved as a field name. On v0.22.0+ read the base URL from the
+connection (next section). On older hosts read it from node config and document
+that it must equal the credential's Service URL: the guest never sees the
+credential, and an authenticated request to another origin fails.
+
+### Describe a connection (v0.22.0+)
+
+A credential type can hold a whole connection, like a CLI connection profile,
+so the node only selects it:
+
+```toml
+[[credential_types]]
+id = "connection"
+label = "Shop connection"
+expose = true                      # pass URL and public fields to the guest
+test_path = "/api/v1/me"
+fields = [
+  { name = "token", label = "Access token", secret = true },
+  { name = "region", label = "Region", secret = false, default = "eu", options = [
+      { value = "eu", label = "Europe" }, { value = "us", label = "United States" } ] },
+  { name = "account", label = "Account ID", secret = false, required = false },
+]
+auth = { kind = "bearer", token = "token" }
+```
+
+Up to eight public connection fields may follow the auth fields; `required`
+defaults to true, `default` prefills, `options` renders a select. Only auth
+fields can be secret. With `expose = true` the guest finds
+`config.credential = {"origin": "https://…", "fields": {"region": "eu", …}}`
+for the selected credential and builds its URLs from it; secrets, tokens, the
+credential ID and name never appear. With `service_url.path`, also read
+`config.credential.url`. Without `expose`, `credential` is absent.
+Remove duplicate URL or account fields from the node form.
+
+For OAuth services use
+`auth = { kind = "oauth2_client_credentials", client_id = "client_id",
+client_secret = "client_secret", token_url = "https://auth.example.com/token",
+scope = "read" }` with a public `client_id` and secret `client_secret` field.
+The token URL must be HTTPS on a host listed in `hosts`; the administrator
+approves it with the type. The worker exchanges, stores and refreshes the token
+and applies it as Bearer on the credential's origin; the guest never sees it.
+
+A type has one strategy. To offer several connections on one node, for example
+a token type and an OAuth type, add one `[[credential_bindings]]` entry per type
+for the same kind with the same `required` flag; the guest tells them apart by
+`config.credential.type` (the local type ID).
+
+Explain fields with `description` and `placeholder`. For a type without
+`origin`, `service_url = { label = "REST endpoint", description = "…",
+placeholder = "https://api.example.com/<tenant>", path = true }` renames the
+Service URL field; `path = true` accepts a base path such as a tenant ID, and
+the guest gets the full address as `config.credential.url` (authentication
+still applies to the origin). Use neutral placeholders, never real customer
+URLs or IDs. Renaming a field, changing `required`, options, `expose` or the
+strategy changes the type's ID; labels, descriptions and placeholders don't.
+
+### Iterate with a linked directory (v0.22.0+, development builds)
+
+On a trusted development server built with the `plugin-dev-links` feature (for
+example `just dev` in a Wormation checkout) and `WORMATION_PLUGIN_DEV_LINKS=true`,
+link the project instead of packaging every change: **Admin settings → Plugins →
+Development → Linked directories**, or
+`just server plugin link /absolute/project/path --tenant default`. Add the `devlink.<id>.<kind>` node
+once, then rebuild with `sh build.sh`; the server reloads valid builds and keeps
+the last good build after a failure. Links auto-approve the manifest's
+capabilities and follow the worker's private-network setting, so a local mock
+service works. Link as many projects as needed (distinct manifest IDs). Unlink
+with `just server plugin unlink <id> --tenant default`. Release builds
+reject links; ship a package for anything beyond development.
 
 ### Add package and node icons
 

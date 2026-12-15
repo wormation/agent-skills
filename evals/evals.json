@@ -88,6 +88,18 @@
         "States that icons need Wormation v0.20.0+ on the packer, servers and workers and release CI needs Action v1.3.0+.",
         "Notes that icons are signed with the manifest, so changing the logo needs a new package version."
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "My Wormation plugin node currently has 'Base URL' and 'Account ID' settings next to its credential picker, and users keep mismatching them with the selected credential. The API uses OAuth 2 client credentials. How should I restructure it on Wormation v0.22? Advice only.",
+      "expected_output": "Move URL and account into a connection credential type with expose = true and the oauth2_client_credentials strategy; read config.credential in the guest.",
+      "files": [],
+      "assertions": [
+        "Moves the account setting into a public credential field and the URL into the credential's Service URL or fixed origin.",
+        "Sets expose = true and reads origin and fields from config.credential in the guest, noting secrets are never passed.",
+        "Uses auth kind oauth2_client_credentials with a fixed HTTPS token_url on a requested host and explains the host approval.",
+        "Mentions the v0.22.0 requirement and Release Action v1.4.0+ for CI."
+      ]
     }
   ]
 }
