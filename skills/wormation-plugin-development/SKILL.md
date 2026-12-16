@@ -1,13 +1,13 @@
 ---
 name: wormation-plugin-development
-description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin credentials, authenticated HTTP calls, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
+description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin credentials, authenticated HTTP calls, OpenTelemetry tracing, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
 license: MIT
 ---
 
 # Develop a Wormation node
 
-Start with the user's target runtime and project. A plugin adds a reusable node
-type. For an existing project, read its manifest, guest entry point, WIT or SDK
+Work in the local plugin project. Limit changes to source, dependencies,
+fixtures and build outputs. For an existing project, read its manifest, guest entry point, SDK
 pin, build script and fixtures before editing. Preserve local changes. Do not
 scaffold over an existing directory.
 
@@ -26,7 +26,7 @@ or matching local Wormation examples. Don't assume a monorepo or remote access.
 ```sh
 # Substitute plugin-hello-javascript or plugin-hello-python for JS or Python.
 git clone --depth 1 https://github.com/wormation/plugin-hello-rust.git my-plugin
-rm -rf my-plugin/.git && cd my-plugin
+cd my-plugin
 ```
 
 Rename `id`, `kinds`, `display_name`, and (for Rust) `Cargo.toml` package name
@@ -42,8 +42,7 @@ Keep existing pins for unrelated edits. The SDK, host and plugin have
 independent versions. Use the installed package's WIT and bindings together.
 
 - **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.1.1 --features guest`.
-  Replace old server Git or path dependencies at their definition, including
-  `[workspace.dependencies]` for shared pins. Keep `Cargo.lock` in sync.
+  For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
   Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
 - **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.1.1`.
   Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
@@ -67,10 +66,8 @@ SDK 0.1.0 and 0.1.1 have identical WIT. Rebuild and run the checks below.
    `ai`, `vector`, `tenantpkg` and `integration`. Match **all** exported kinds
    in `manifest.toml`. Keep the package ID stable across upgrades. Pure transforms
    need `hosts = []` and `http_credential = false`.
-2. Edit `src/lib.rs`, `guest.js` or `guest.py`. The current WIT package is
-   `wormation:node@0.2.0`, world `plugin`. Match the target host's WIT and SDK:
-   older checkouts use `rustmation:node@0.2.0`. When migrating, regenerate
-   bindings, update guest imports and use a packer that supports the new namespace.
+2. Edit `src/lib.rs`, `guest.js` or `guest.py`. Use the SDK's WIT package
+   `wormation:node@0.2.0`, world `plugin`. Verify packer and host support.
 3. Implement `descriptors`, `output-ports` and `execute` using the language
    bindings. Return a JSON **string** containing `fields` for `config-schema`.
    Set guest defaults even when the editor also supplies them. Reject invalid
@@ -86,22 +83,21 @@ SDK 0.1.0 and 0.1.1 have identical WIT. Rebuild and run the checks below.
 ## Authenticate an API call
 
 Check the target host's manifest reference, not just its WIT version.
-Wormation 0.15.0 supports a saved HTTP credential for tenant packages.
-For example, set these top-level keys in `manifest.toml`:
+For an optional saved HTTP credential shared by all kinds in a tenant package,
+set these top-level keys in `manifest.toml`:
 
 ```toml
 hosts = ["api.acme.example"]
 http_credential = true
 ```
 
-After admin approval, select a saved credential for `https://api.acme.example`
-on the node. Call `http-fetch` without an auth header; the host applies the
+The node's picker lists approved credentials for `https://api.acme.example`.
+Call `http-fetch` without an auth header; the host applies the
 credential at its exact origin. Keep tokens out of config, fixtures and logs.
 The optional picker applies to every kind. Split packages for different grants.
 
-For **Wormation v0.17.0+**, use this alternative for a dedicated service
-credential. Check the packer, server and workers, since the WIT is unchanged.
-Replace the generic grant; do not combine this with `http_credential = true`.
+For a dedicated service credential, bind the type to the kinds that need it.
+Do not combine this with `http_credential = true`.
 
 ```toml
 id = "acme"
@@ -123,34 +119,32 @@ kinds = ["acme.orders"]
 required = true
 ```
 
-Only orders receives the picker. Each kind may have one binding. Bind multiple
+Only orders receives the picker. Bind multiple
 kinds to share a type. Omit `test_path` unless the service offers a read-only
 GET with 2xx success. For header auth use `{ kind = "header", name = "X-Api-Key",
 value = "api_key" }`. For Basic, reference a public username field and secret
 password field, e.g. `{ kind = "basic", username = "user", password = "password" }`.
-Declare exactly the referenced fields. The worker applies auth; omit `credential`
-from the guest schema and authentication headers from `http-fetch`. Test on an
-approved tenant, including missing credentials and a wrong-origin request.
+Declare the referenced auth fields. The worker applies auth; omit `credential`
+from the guest schema and authentication headers from `http-fetch`. Include
+missing credentials and wrong-origin requests in the user's tenant test plan.
 
 ### Connect to self-hosted services
 
 If each installation has its own host (a shop system, self-managed GitLab),
 omit `origin` from the credential type and leave `hosts` empty:
 
-- **v0.19.0+:** `hosts_from_credentials = true`. Each credential stores a
+- `hosts_from_credentials = true`. Each credential stores a
   *Service URL*, any public HTTPS origin. On each run the plugin may call the
   URL of the credential selected on the node. Nothing to approve per host.
-- **v0.18.0+:** `tenant_hosts = true`. The administrator lists exact host names
+- `tenant_hosts = true`. The administrator lists exact host names
   under Manage capabilities; Service URLs must be on them. Also works with
   `http_credential = true`, e.g. for OAuth 2 client credentials.
 
 Both may be set. A fixed `origin` still needs its exact host in `hosts`, and
-`origin` is reserved as a field name. On v0.22.0+ read the base URL from the
-connection (next section). On older hosts read it from node config and document
-that it must equal the credential's Service URL: the guest never sees the
-credential, and an authenticated request to another origin fails.
+`origin` is reserved as a field name. Read the base URL from the selected
+connection (next section). An authenticated request to another origin fails.
 
-### Describe a connection (v0.22.0+)
+### Describe a connection
 
 A credential type can hold a whole connection, like a CLI connection profile,
 so the node only selects it:
@@ -201,23 +195,9 @@ still applies to the origin). Use neutral placeholders, never real customer
 URLs or IDs. Renaming a field, changing `required`, options, `expose` or the
 strategy changes the type's ID; labels, descriptions and placeholders don't.
 
-### Iterate with a linked directory (v0.22.0+, development builds)
-
-On a trusted development server built with the `plugin-dev-links` feature (for
-example `just dev` in a Wormation checkout) and `WORMATION_PLUGIN_DEV_LINKS=true`,
-link the project instead of packaging every change: **Admin settings → Plugins →
-Development → Linked directories**, or
-`just server plugin link /absolute/project/path --tenant default`. Add the `devlink.<id>.<kind>` node
-once, then rebuild with `sh build.sh`; the server reloads valid builds and keeps
-the last good build after a failure. Links auto-approve the manifest's
-capabilities and follow the worker's private-network setting, so a local mock
-service works. Link as many projects as needed (distinct manifest IDs). Unlink
-with `just server plugin unlink <id> --tenant default`. Release builds
-reject links; ship a package for anything beyond development.
-
 ### Add package and node icons
 
-On **Wormation v0.20.0+** a tenant package can ship up to eight SVG icons. Add
+A tenant package can ship up to eight SVG icons. Add
 them to `manifest.toml` and choose the package icon:
 
 ```toml
@@ -240,6 +220,26 @@ metadata are removed. Each icon may have at most 8 KiB of markup. Use
 `currentColor` with `fill="none" stroke="currentColor" stroke-width="2"` to
 follow the theme, or hex colours to keep a logo's brand colours.
 
+## Trace a plugin (v0.23.0+)
+
+The worker creates `plugin.operation` and HTTP client spans for existing guests.
+Use a static `operation` select for meaningful labels. Never put URLs, IDs,
+payloads, credentials or raw errors into telemetry. Keep exporters and trace
+headers in the host; a guest needs no collector grant.
+
+With Rust SDK 0.1.1 and the `guest` feature, call `guest::telemetry::fallback()` when
+switching lookup strategies. Use `batch()` or `once()` for execution mode.
+Keep `let _item = guest::telemetry::item();` in the loop body and scope
+`let _phase = guest::telemetry::phase(guest::telemetry::Phase::Transform);`
+inside the work being timed. Allow one item and one phase at a time; the
+host accepts 64 events per execution, including closing events.
+
+For an existing local observability setup, look for `wormation-worker` in
+Jaeger at `http://localhost:16686`. The `observability` Compose profile uses
+the OTLP endpoint `http://localhost:4317`. Item spans depend on the worker's
+`WORMATION_PLUGIN_ITEM_SPANS` setting. Trace propagation is limited to
+approved exact origins in `WORMATION_TRACE_ORIGINS`.
+
 ## Verify the requested behavior
 
 Replace greeting-specific expectations in `check.py`, `items.json`, `config.json`
@@ -257,6 +257,6 @@ building the cdylib. JS uses jco with `--disable all`; Python uses
 componentize-py with `--stub-wasi`. The template `build.sh` scripts supply the flags.
 Use `plugin.wasm`, not the Rust core module.
 
-Report the changed files, kind, component path, checks and limitations. The
-template `check.py` script uses a temporary package; create a persistent bundle only when
-requested. See the [plugin guide](https://docs.wormation.com/wormation/latest/plugins.html).
+Report the changed files, kind, component path, checks and limitations.
+The development deliverable is the tested `plugin.wasm`. For release artifacts
+see `wormation-plugin-packaging` or the [plugin guide](https://docs.wormation.com/wormation/latest/plugins.html).

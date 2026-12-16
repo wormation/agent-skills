@@ -57,6 +57,28 @@ new agent session and try one of the prompts below.
 | [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Show a prefix only in custom mode. Verify the saved node ignores the hidden prefix in standard mode. |
 | [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Build and test a `.wormation-plugin` bundle for one tenant. Explain how to keep the previous version running. |
 
+## Operator handoff
+
+The skills work locally on plugin code, forms and release artifacts. Deployment
+is a separate operator task. See the [installation reference](https://docs.wormation.com/wormation/latest/plugins.html#plugin-manifest).
+
+- **One tenant:** Upload the `.wormation-plugin` under **Admin settings →
+  Plugins → Upload package**. Review the requested hosts and credential types
+  under **Manage capabilities** and enable the node package. For a standalone
+  credential provider, review **Manage credential types** first, leave the
+  provider disabled and authorize each consumer separately.
+- **All tenants:** Directory deployment uses the `.wasm` component in
+  `WORMATION_PLUGIN_DIR` on the server and every worker. Restart those processes
+  to load it.
+- **Upgrade:** Keep the previous version enabled for pinned flows and runs.
+  Try the new version in a draft, restore its configuration and connections,
+  and verify the saved node before publishing.
+- **Local development:** A trusted development server built with
+  `plugin-dev-links` and `WORMATION_PLUGIN_DEV_LINKS=true` supports **Plugins →
+  Development → Linked directories**. Links automatically approve manifest
+  capabilities and follow the worker's private-network policy. Rebuild with
+  `sh build.sh` to refresh the linked node. Release builds reject links.
+
 ## `npx skills` installation options
 
 Install all three skills for OpenCode in the current project without prompts:
@@ -107,15 +129,10 @@ command for your language and commit the updated dependency and lockfile:
 | npm | `npm install --save-exact @wormation/plugin-sdk@0.1.1` |
 | PyPI | `uv add wormation-plugin-sdk==0.1.1` |
 
-For older hosts, check the WIT namespace in the
-target host's pinned SDK or its original workspace crate. Plugin-defined credentials
-require Wormation **v0.17.0** or a matching development build. Destinations
-approved by the administrator (`tenant_hosts`) need **v0.18.0**, destinations
-taken from credentials (`hosts_from_credentials`) **v0.19.0**, package and
-node icons **v0.20.0**, credential reuse across versions **v0.21.0**,
-connection credentials (`expose`, connection fields, OAuth 2 client
-credentials) and linked development directories **v0.22.0**. The skills
-also cover the generic HTTP credential available on v0.15.0 and v0.16.0.
+The SDK and Wormation runtime have independent versions. Check that the packer,
+CI verifier, servers and workers support the plugin's manifest and WIT contract.
+Standalone credential providers and host-managed plugin tracing need Wormation
+**v0.23.0** or later.
 
 ## Contributing
 

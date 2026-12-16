@@ -24,43 +24,43 @@
         "Uses plugin pack with the manifest, component, output and signing-key file.",
         "Tests the packaged file with --items items.json.",
         "Distinguishes CLI checks from signature enforcement on upload.",
-        "Keeps the old pinned version enabled and describes activating the new version."
+        "Explains why the operator must keep the pinned version enabled and activate the new version separately."
       ]
     },
     {
       "id": 3,
-      "prompt": "We run Wormation 0.15.0. Our tenant plugin exports acme.orders and acme.format. Only orders should require an Acme API token. The packer rejects credential_types. Can we add a password field instead? Explain the supported setup and how to verify it. Advice only.",
-      "expected_output": "A version-aware explanation of host-managed credentials, grant scope and the limits of the current manifest.",
+      "prompt": "Our tenant plugin exports acme.orders and acme.format. Only orders should require an Acme API token. Can we add a password field to its form? Explain the supported setup and how to verify it. Advice only.",
+      "expected_output": "Use a host-managed credential bound only to orders and give the user a picker verification checklist.",
       "files": [],
       "assertions": [
-        "Identifies custom credential declarations as unsupported on 0.15.0.",
+        "Explains that masked config values are stored in the flow.",
         "Keeps secrets out of guest configuration and uses host-managed HTTP authentication.",
-        "Requires an exact host, http_credential and tenant approval.",
-        "Explains that the picker is optional and package-wide; recommends separate packages for different permissions without claiming this enforces a required selection.",
+        "Requires tenant approval for the fixed host and credential type.",
+        "Uses a required binding for acme.orders rather than the optional package-wide http_credential grant.",
         "Distinguishes offline CLI tests from verifying the picker and authenticated call in a test tenant."
       ]
     },
     {
       "id": 4,
-      "prompt": "Our Wormation v0.17.0 tenant plugin exports acme.orders and acme.format. Only orders requires an X-Api-Key at https://api.acme.example with GET /me for testing. Show the manifest and explain activation, inline testing and upgrading to the next package version. Advice only.",
+      "prompt": "Our Wormation tenant plugin exports acme.orders and acme.format. Only orders requires an X-Api-Key at https://api.acme.example with GET /me for testing. Show the manifest and explain activation, inline testing and upgrading to the next package version. Advice only.",
       "expected_output": "A per-kind header recipe, explicit version-specific approvals and a tenant test procedure.",
       "files": [],
       "assertions": [
         "Declares an exact host, HTTPS origin, secret field, header strategy and test_path without enabling generic http_credential.",
         "Binds the required credential only to acme.orders.",
         "Leaves credential injection to the host.",
-        "Approves both host and type, then creates and tests a credential inline.",
-        "Requires a fresh credential selection for the upgraded version and preserves pinned old deployments."
+        "Explains host and type approval requirements and how the user can test a credential inline.",
+        "Explains admin reuse of compatible credentials and preserves pinned deployments."
       ]
     },
     {
       "id": 5,
-      "prompt": "The latest Hello World JavaScript template builds but the plugin packer from the original Wormation v0.17.0 tag cannot link wormation:node/host@0.2.0. How do I verify and fix this while keeping already installed plugins working? Advice only.",
-      "expected_output": "Diagnose the WIT namespace mismatch and coordinate compatible tooling and runtime upgrades.",
+      "prompt": "My JavaScript plugin builds with SDK 0.1.1 but CI cannot link wormation:node/host@0.2.0. How do I verify and fix this while keeping already installed plugins working? Advice only.",
+      "expected_output": "Compare the compiled WIT contract with the SDK, CI tooling and runtime.",
       "files": [],
       "assertions": [
         "Checks wasm-tools component wit and the target host WIT, including namespace and version.",
-        "Explains that the original tag expects rustmation:node and the updated host supports both namespaces.",
+        "Checks the locked SDK version and the WIT supplied by @wormation/plugin-sdk/build.",
         "Checks the CLI, CI packer and verifier, servers and workers.",
         "Preserves existing signed components and uses a new package version for rebuilt artifacts."
       ]
@@ -71,10 +71,10 @@
       "expected_output": "Recommend a credential type without origin and hosts_from_credentials (or tenant_hosts) instead of placeholder hosts or wildcards.",
       "files": [],
       "assertions": [
-        "Omits origin from the credential type and uses hosts_from_credentials = true (Wormation v0.19.0+), mentioning tenant_hosts (v0.18.0+) as the administrator-listed alternative.",
+        "Omits origin from the credential type and uses hosts_from_credentials = true, mentioning tenant_hosts as the administrator-listed alternative.",
         "Explains that each credential stores its Service URL and the plugin may call only the selected credential's origin.",
         "Does not suggest wildcard hosts, placeholder hosts or repacking per customer.",
-        "Notes that the node's base URL must match the credential's Service URL and that release CI needs Action v1.2.0+."
+        "Uses expose = true to read the selected credential's URL rather than duplicating it in the node form."
       ]
     },
     {
@@ -85,32 +85,65 @@
       "assertions": [
         "Declares the file under [icons] relative to manifest.toml and uses plugin:<name> for the package icon and the node descriptor's icon.",
         "Explains that only plain shapes with hex, none or currentColor colours are allowed, and that Inkscape metadata is removed while text, gradients, images, styles or scripts reject the package.",
-        "States that icons need Wormation v0.20.0+ on the packer, servers and workers and release CI needs Action v1.3.0+.",
+        "Checks icon support in the packer, CI verifier, servers and workers.",
         "Notes that icons are signed with the manifest, so changing the logo needs a new package version."
       ]
     },
     {
       "id": 8,
-      "prompt": "My Wormation plugin node currently has 'Base URL' and 'Account ID' settings next to its credential picker, and users keep mismatching them with the selected credential. The API uses OAuth 2 client credentials. How should I restructure it on Wormation v0.22? Advice only.",
+      "prompt": "My Wormation plugin node currently has 'Base URL' and 'Account ID' settings next to its credential picker, and users keep mismatching them with the selected credential. The API uses OAuth 2 client credentials. How should I restructure it? Advice only.",
       "expected_output": "Move URL and account into a connection credential type with expose = true and the oauth2_client_credentials strategy; read config.credential in the guest.",
       "files": [],
       "assertions": [
         "Moves the account setting into a public credential field and the URL into the credential's Service URL or fixed origin.",
         "Sets expose = true and reads origin and fields from config.credential in the guest, noting secrets are never passed.",
         "Uses auth kind oauth2_client_credentials with a fixed HTTPS token_url on a requested host and explains the host approval.",
-        "Mentions the v0.22.0 requirement and Release Action v1.4.0+ for CI."
+        "Checks that the CI packer and verifier support the connection manifest."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Two independent Wormation plugins need the same account. Can I create it before either node is installed? Show how to pack the bundles.",
+      "expected_output": "Use a data-only provider and separately authorized consumers on v0.23.0+.",
+      "files": [],
+      "assertions": [
+        "Packs a credential_provider with empty kinds and no component.",
+        "Uses requires_provider, credential_bindings and --provider-manifest with a pinned contract.",
+        "Explains provider type and destination approvals, why the provider stays disabled and why each consumer needs separate authorization."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "How can I see which REST lookup falls back in my Rust Wormation plugin using local Jaeger? Do I need to grant the guest collector access?",
+      "expected_output": "Use worker-managed spans, local Jaeger and a bounded fallback event.",
+      "files": [],
+      "assertions": [
+        "Gives the observability profile, OTLP endpoint and wormation-worker search.",
+        "Distinguishes the v0.23.0+ worker from Rust SDK 0.1.1 and uses the guest telemetry fallback helper and automatic HTTP spans.",
+        "Keeps collector access in the host and avoids exporting request data or credentials."
       ]
     },
     {
       "id": 11,
-      "prompt": "We maintain Rust, JavaScript and Python Wormation plugins. Rust still pulls the server Git repo, and our other builds copy node.wit. How do we migrate to SDK 0.1.1? Advice only.",
+      "prompt": "We maintain Rust, JavaScript and Python Wormation plugins on SDK 0.1.0. How do we upgrade to SDK 0.1.1 and verify each build? Advice only.",
       "expected_output": "Use exact registry pins and the packaged WIT, refresh lockfiles and verify each guest against the intended host.",
       "files": [],
       "assertions": [
-        "Replaces the Rust Git dependency with wormation-plugin-sdk =0.1.1 with the guest feature.",
+        "Pins wormation-plugin-sdk to =0.1.1 with the guest feature in Cargo.",
         "Pins @wormation/plugin-sdk to 0.1.1 and resolves witPath from its /build entry in Node.",
         "Pins wormation-plugin-sdk==0.1.1 on PyPI and uses wit_path() and the installed package parent for componentize-py.",
         "Keeps wormation:node@0.2.0 distinct from plugin and SDK versions, checks WIT digests, updates lockfiles and runs build.sh and check.py."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "The local CLI test passed for my new Wormation package. Can I assume the node is available to my team and the credential picker works? What evidence should I collect?",
+      "expected_output": "Explain the limits of local tests and provide an operator checklist.",
+      "files": [],
+      "assertions": [
+        "Distinguishes CLI results from tenant activation, visibility and credential access.",
+        "Requests non-secret evidence such as the selected version, affected kind and approval status.",
+        "Does not perform deployment, change permissions or restart services."
       ]
     }
   ]

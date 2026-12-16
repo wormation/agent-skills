@@ -6,7 +6,7 @@ license: MIT
 
 # Configure a compiled node
 
-Inspect the guest descriptor and the target Wormation version. The 0.15.0
+Work locally on the guest descriptor, validation code and fixtures. The
 host reads a JSON string from `config-schema` and delivers it to the editor
 through `ListNodeTypes`. The browser renders known controls. The WASM guest
 does not run in the browser. Edit the guest source and rebuild the component;
@@ -44,28 +44,31 @@ Serialize the following object once, using the guest's binding conventions:
 ## Separate credentials from node settings
 
 For an API key, use the saved credential editor. A masked or hidden config
-field still stores its value in the flow. On 0.15.0 the host injects the
+field still stores its value in the flow. The host injects the
 optional `credential` picker for every kind after a tenant admin grants
 `http_credential` and the requested host. Reserve that name in guest forms.
-Check the picker in the enabled tenant, not with offline `plugin test`.
+Offline `plugin test` cannot verify the tenant's picker.
 
-On v0.17.0+ tenant packages, define `credential_types` and `credential_bindings`
+For tenant packages, define `credential_types` and `credential_bindings`
 in the manifest for service-specific fields. Bind only the kinds that need the
 picker. `required` defaults to true. Each declared field has `name`, `label`
-and `secret`; only a Basic username is public. Do not mix this with the generic
-HTTP grant. Verify the approved host and type in Manage capabilities. Use +
-on a bound node, confirm the version and destination, test if `test_path` is
-present and save. Check that unbound nodes have no picker and that an optional
-selection can be cleared. A new package version needs a new credential.
+and `secret`. Keep tokens and passwords secret. Do not mix this with the generic
+HTTP grant. The picker depends on approval of both the host and type.
+Bound nodes offer inline creation and, with `test_path`, a connection test.
+Unbound nodes have no picker. Optional selections must be clearable.
 For a type without `origin` (`tenant_hosts` or `hosts_from_credentials`), the
 editor adds a required *Service URL* field. Don't add a guest field for the
-credential's URL. On v0.22.0+ put connection settings (region, account, store)
+credential's URL. Put connection settings (region, account, store)
 into the credential type as public fields, with `options` for a select, and set
 `expose = true`; the guest reads them from `config.credential`, so the node form
 keeps only per-node settings. Give connection fields a `description` and a
 neutral `placeholder`, and use `service_url` to name the URL the way the vendor
-does (e.g. "REST endpoint"). On older hosts keep a base URL config field and
-explain that it must match the selected credential.
+does (e.g. "REST endpoint").
+
+For independent plugins sharing accounts on v0.23.0+, bind the consumer's
+node kinds to the provider's type ID in `credential_bindings`. Keep the
+credential picker. Define fields and destination policy only in the provider.
+Check provider approval and each consumer's access if accounts are missing.
 
 ## Verify both layers
 
@@ -74,12 +77,10 @@ explain that it must match the selected credential.
    expect `Hello Ada` by default, `WELCOME ADA` for custom `Welcome` with
    uppercase on, `Hello Ada` after returning to standard with the old prefix
    and uppercase off, and a configuration error for a blank custom prefix.
-2. When installation is requested, upload a new package version in a test tenant
-   and enable it. Save any open draft and reload the editor. Verify controls,
-   toggle dependencies, save, reopen and execute. Keep the old version enabled
-   to check that an existing draft stays pinned. Directory plugins instead
-   require a restart on the server and every worker.
-3. Report observed editor and worker behavior separately. If only CLI access
-   is available, state which browser checks remain unverified.
+2. Give the user an editor checklist for an existing test node: expected
+   controls, visibility after toggling, values after reopening a saved draft,
+   picker availability and output for each case.
+3. Report local results separately from editor behavior. Mark any editor
+   checks without evidence as unverified.
 
 [Wormation plugin documentation](https://docs.wormation.com/wormation/latest/plugins.html)
