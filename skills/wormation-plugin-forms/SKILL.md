@@ -41,6 +41,21 @@ Serialize the following object once, using the guest's binding conventions:
   live data, explain the required host renderer or authorized lookup API.
   Don't invent a schema property or inject browser code.
 
+## Render a field per item (protocol 0.3)
+
+Declare `expressions` in the descriptor and manifest. Mark each renderable
+field `expression: true` and leave `runtimeExpression` enabled. Ask the host
+to render the field by name with the original input port and global index.
+Decode the returned JSON once; preserve numbers, booleans and explicit
+empty strings. A missing setting may use a literal or `{{ $json.title }}`
+default. Test omission, explicit empty, a missing property and index 15 in
+a second batch window. Never evaluate guest-supplied expression strings.
+
+Keep credential selectors, `approvalNodeId` and `channelId` fixed. For an
+approval notification, require a dedicated credential binding and let the
+host substitute the channel in the reviewed path. Keep webhook URLs and bot
+tokens in secret credential fields, never in the form or its defaults.
+
 ## Separate credentials from node settings
 
 For an API key, use the saved credential editor. A masked or hidden config

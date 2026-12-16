@@ -156,6 +156,38 @@
         "Sets category per node descriptor without changing manifest entries or kind names.",
         "Checks the palette after rebuilding, activating the updated plugin and reloading the editor."
       ]
+    },
+    {
+      "id": 14,
+      "prompt": "My plugin creates 16 records after an account lookup. The second window repeats the lookup and reports item 0 for a bad title. How should I handle a lost POST reply and item errors?",
+      "expected_output": "Use protocol 0.3 batching, preserve original indices and avoid replay.",
+      "files": [],
+      "assertions": [
+        "Checks host compatibility and matches the descriptor and manifest retry opt-out.",
+        "Uses one preflight across both windows and global index 15 for the final item.",
+        "Distinguishes stop from collect and never repeats an ambiguous write."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "My title setting should default to the input title only when omitted. Users also want a saved webhook URL. What goes in the 0.3 form?",
+      "expected_output": "Render a declared expression field through the host and use a separate credential.",
+      "files": [],
+      "assertions": [
+        "Preserves explicit empty values and uses a source port and global index.",
+        "Stores the URL in a secret credential field, not node configuration."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "The data-only OAuth provider packs, but a Drive upload guest fails to link on 0.27. Can we reuse the provider digest and enable uploads?",
+      "expected_output": "Check the consumer world, provider contract pin and installation permissions separately.",
+      "files": [],
+      "assertions": [
+        "Requires a compatible verifier and activated 0.3 host for the upload guest.",
+        "Pins the canonical provider contract and verifies the exact route and scope.",
+        "Requires explicit binary-upload permission for the qualified kind."
+      ]
     }
   ]
 }

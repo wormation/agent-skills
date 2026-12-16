@@ -68,7 +68,41 @@ For templates with `sdk-wit.sha256`, compare the installed `node.wit` digest
 with `sha256` in the release's `release.json` before changing the pin.
 SDK 0.1.0 and 0.1.1 have identical WIT. Rebuild and run the checks below.
 
-## Implement the guest
+## Choose the execution contract
+
+Keep the default `plugin` world for 0.26/0.27 hosts. For item errors, typed
+rendering, time, retry opt-out or scoped operations, verify that the packer,
+server and workers support `wormation:node@0.3.0` and the cluster has enabled
+it. Use SDK 0.2.0 with world `plugin-v3`:
+
+- Rust: feature `guest-v3`, `guest_v3::export_v3!`.
+- JavaScript: `@wormation/plugin-sdk/v3`, `witV3Path` from the build module.
+- Python: `wormation_plugin_sdk.v3.guest`, `wit_v3_path()` and `v3/stubs`.
+
+Match every descriptor to `protocol = "0.3.0"` and an execution table:
+
+```toml
+[execution."acme.create"]
+automatic_retry = false
+requires = ["expressions", "http", "batch"]
+```
+
+For non-idempotent writes, disable retries and treat lost replies as unknown
+outcomes. Never resubmit automatically. With `batch`, use one `main` input,
+one instance and one preflight across windows of up to 15 items. Empty input
+allows one preflight. Budget one further request per item, up to 1,024 items
+total. Use `batch.offset + local_index` for rendering and outcome origins.
+Stop before the next write on failure unless `collect-item-errors` is set;
+then return ordered item failures with their original sources.
+
+Use `clock` for host UTC milliseconds. For `binary-download`, return the
+host reference under `binary`; for `binary-upload`, pass the original source
+and its `binary.id`. Keep transfers outside batch mode. Use an isolated
+`approval` kind to send one notification with `{"$approval":"approve"}` and
+`{"$approval":"reject"}` as button IDs. The host owns decisions and callbacks.
+Uploads and notifications require `automatic_retry = false`.
+
+## Implement the default guest
 
 1. Pick a namespaced kind such as `acme.normalize`. Avoid `core`, `trigger`,
    `ai`, `vector`, `tenantpkg` and `integration`. Match **all** exported kinds

@@ -34,6 +34,26 @@ dependencies: the provider comes first and remains disabled. Its destination
 and type approvals are separate from each consumer's authorization in the
 same tenant. Provider accounts outlive the last consumer.
 
+## Check extended packages before release
+
+For `protocol = "0.3.0"` inspect `wasm-tools component wit plugin.wasm`
+for `wormation:node/node@0.3.0`. Build the `plugin-v3` world with SDK 0.2.0.
+Compare each `[execution."local.kind"]` entry's `automatic_retry` and
+`requires` with its descriptor. A 0.27 CLI cannot verify this world. Pin a
+shared release action revision with a compatible verifier and, for JavaScript
+or Python, pin the digest of `wit-v3/node.wit` in `sdk-wit.sha256`.
+
+For a data-only provider use `language: provider` or `auto` with a
+provider-aware action. For a dependent guest include `provider.toml` beside
+the manifest. Verify the canonical provider digest, not a hash of empty bytes.
+Authorization-code consumers require a standalone provider and exact scope
+and route bindings. Leave PKCE, consent and refresh to the host.
+
+Check cluster activation separately from packing. A declaration does not
+grant access: test the destination, credential and each `binary-download`,
+`binary-upload` or `approval` grant for the installed qualified kind. Verify
+revocation with a queued run. Keep compatible workers for pinned runs.
+
 ## Build a tenant package
 
 If source changed, run the project's build and tests first. The standalone
@@ -126,7 +146,7 @@ or `@wormation/plugin-sdk` (npm) in the lockfile. SDK 0.1.1 uses the same
 before packing. The manifest version identifies the plugin, not the SDK.
 
 Run `wasm-tools component wit plugin.wasm` to inspect the compiled namespace.
-SDK guests export `wormation:node/node@0.2.0`. For link errors, verify that
+Default SDK guests export `wormation:node/node@0.2.0`. For link errors, verify that
 the CLI, CI verifier, servers and workers support the compiled contract.
 
 Check component conversion and WIT imports for load errors; manifest kinds,
