@@ -97,8 +97,9 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-The v0.17.1 SDK uses WIT `wormation:node@0.2.0`. For older hosts, match the
-namespace in the target checkout's `crates/plugin-sdk/wit/node.wit`. Plugin-defined credentials
+The standalone [plugin SDK](https://github.com/wormation/plugin-sdk) v0.1.0
+uses `wormation:node@0.2.0`. For older hosts, check the WIT namespace in the
+target host's pinned SDK or its original workspace crate. Plugin-defined credentials
 require Wormation **v0.17.0** or a matching development build. Destinations
 approved by the administrator (`tenant_hosts`) need **v0.18.0**, destinations
 taken from credentials (`hosts_from_credentials`) **v0.19.0**, package and
