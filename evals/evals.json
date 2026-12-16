@@ -145,6 +145,17 @@
         "Requests non-secret evidence such as the selected version, affected kind and approval status.",
         "Does not perform deployment, change permissions or restart services."
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "My Wormation plugin exposes Create GitLab Issue and Parse CSV. Both appear under Examples in the palette. Where should each go, and how do I move them?",
+      "expected_output": "Set the two guest descriptor categories to Integrations and Data respectively, then verify placement in the editor.",
+      "files": [],
+      "assertions": [
+        "Uses Integrations for Create GitLab Issue even though it calls an HTTP API, and Data for Parse CSV.",
+        "Sets category per node descriptor without changing manifest entries or kind names.",
+        "Checks the palette after rebuilding, activating the updated plugin and reloading the editor."
+      ]
     }
   ]
 }

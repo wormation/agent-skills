@@ -132,7 +132,10 @@ the CLI, CI verifier, servers and workers support the compiled contract.
 Check component conversion and WIT imports for load errors; manifest kinds,
 signature policy, immutable version conflicts and the 24 MiB component limit
 for tenant upload errors. For missing palette entries check the current tenant,
-activation and editor reload. For worker-only errors compare directory contents,
+activation and editor reload. If a node appears in the wrong section, check
+the guest descriptor's `category` for that kind. Service integrations belong
+in `Integrations`; see `wormation-plugin-development` for category examples.
+For worker-only errors compare directory contents,
 versions, ports, grants and limits in the supplied evidence. Report file paths,
 versions, actual test results and outstanding tenant checks. A CLI pass does
 not prove tenant installation.

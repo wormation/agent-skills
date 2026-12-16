@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-development
-description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, plugin credentials, authenticated HTTP calls, OpenTelemetry tracing, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
+description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, node palette placement and categories, plugin credentials, authenticated HTTP calls, OpenTelemetry tracing, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
 license: MIT
 ---
 
@@ -33,6 +33,14 @@ Rename `id`, `kinds`, `display_name`, and (for Rust) `Cargo.toml` package name
 before distributing. If your node needs no outbound HTTP calls or credentials,
 reset `hosts = []` and `http_credential = false` in `manifest.toml` and remove
 the Postman Echo helper.
+
+### GitLab project topic
+
+Every Wormation plugin repository hosted on GitLab should have the
+`wormation-plugin` project topic so people can find plugins by topic.
+In **Settings → General → Naming, topics, avatar → Topics**, add
+`wormation-plugin` if missing, keep existing topics and select **Save changes**.
+If you lack access, ask a project maintainer to add it.
 
 ## Choose the published SDK
 
@@ -79,6 +87,33 @@ SDK 0.1.0 and 0.1.1 have identical WIT. Rebuild and run the checks below.
    descriptor flag and ensure port discovery and execution agree for every config.
 5. Instances are fresh per execution. Use only declared host imports (logging
    and HTTP); no direct WASI filesystem, process, network or secret access.
+
+## Place nodes in the palette
+
+Set `category` on each node returned by the guest's `descriptors` function,
+not in `manifest.toml`. Replace the template's `Examples` value. A package
+can expose nodes in different sections without changing their kinds.
+
+**Put service integrations in `Integrations`**, even when they use HTTP.
+For example, set `category: "Integrations".into()` in Rust,
+`category: "Integrations"` in JavaScript or `category="Integrations"` in Python.
+
+Use the exact spelling and capitalization below. Other labels create separate
+sections that follow the built-in categories alphabetically.
+
+| Category | Choose it for | Examples |
+| --- | --- | --- |
+| `Triggers` | Events that start a workflow | Schedule, incoming webhook |
+| `AI` | Model and embedding operations | Classify text, generate embeddings |
+| `Flow` | Routing and execution order | Branch, merge, wait |
+| `Data` | Transforming or parsing items | Parse CSV, normalize order fields |
+| `Network` | Generic protocol operations | Send an HTTP request to any URL |
+| `Integrations` | Actions specific to a service | Create a GitLab issue, fetch a Magento order |
+| `Utility` | General workflow helpers | Log a message, generate a UUID |
+
+The category controls placement only. Choosing `Triggers` does not make a
+guest a trigger. After rebuilding and activating the updated plugin, reload
+the editor and check each node in the unfiltered palette.
 
 ## Authenticate an API call
 
