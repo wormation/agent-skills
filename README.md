@@ -97,8 +97,17 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-The standalone [plugin SDK](https://github.com/wormation/plugin-sdk) v0.1.0
-uses `wormation:node@0.2.0`. For older hosts, check the WIT namespace in the
+The standalone [plugin SDK v0.1.1](https://github.com/wormation/plugin-sdk/releases/tag/v0.1.1)
+uses `wormation:node@0.2.0`. For a new guest or an SDK upgrade, run the
+command for your language and commit the updated dependency and lockfile:
+
+| Registry | Exact SDK pin |
+| --- | --- |
+| crates.io | `cargo add wormation-plugin-sdk@=0.1.1 --features guest` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.1.1` |
+| PyPI | `uv add wormation-plugin-sdk==0.1.1` |
+
+For older hosts, check the WIT namespace in the
 target host's pinned SDK or its original workspace crate. Plugin-defined credentials
 require Wormation **v0.17.0** or a matching development build. Destinations
 approved by the administrator (`tenant_hosts`) need **v0.18.0**, destinations

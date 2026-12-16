@@ -34,6 +34,33 @@ before distributing. If your node needs no outbound HTTP calls or credentials,
 reset `hosts = []` and `http_credential = false` in `manifest.toml` and remove
 the Postman Echo helper.
 
+## Choose the published SDK
+
+For new guests or a requested upgrade, use the matching package from
+[SDK 0.1.1](https://github.com/wormation/plugin-sdk/releases/tag/v0.1.1).
+Keep existing pins for unrelated edits. The SDK, host and plugin have
+independent versions. Use the installed package's WIT and bindings together.
+
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.1.1 --features guest`.
+  Replace old server Git or path dependencies at their definition, including
+  `[workspace.dependencies]` for shared pins. Keep `Cargo.lock` in sync.
+  Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.1.1`.
+  Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
+  and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
+  `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin`
+  to jco with `wit` set to `witPath`.
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.1.1` updates `pyproject.toml`
+  and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
+  In the build script, `import wormation_plugin_sdk as sdk` and pass
+  `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
+  `Path(sdk.__file__).parent.parent` as an extra `componentize -p` search
+  path. Keep `stubs/` on the editor path only.
+
+For templates with `sdk-wit.sha256`, compare the installed `node.wit` digest
+with `sha256` in the release's `release.json` before changing the pin.
+SDK 0.1.0 and 0.1.1 have identical WIT. Rebuild and run the checks below.
+
 ## Implement the guest
 
 1. Pick a namespaced kind such as `acme.normalize`. Avoid `core`, `trigger`,

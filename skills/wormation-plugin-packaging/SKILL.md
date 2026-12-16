@@ -114,6 +114,11 @@ connection fields, `expose` and OAuth, or use a matching local
 
 ## Diagnose the first failing stage
 
+For SDK upgrades, check the resolved `wormation-plugin-sdk` (Cargo or PyPI)
+or `@wormation/plugin-sdk` (npm) in the lockfile. SDK 0.1.1 uses the same
+`wormation:node@0.2.0` contract as 0.1.0. Rebuild from the locked packages
+before packing. The manifest version identifies the plugin, not the SDK.
+
 Run `wasm-tools component wit plugin.wasm` to inspect the compiled namespace.
 New guests export `wormation:node/node@0.2.0`. A host pinned to the original
 v0.17.0 tag still expects `rustmation:node/node@0.2.0`; update the CLI, CI

@@ -100,6 +100,18 @@
         "Uses auth kind oauth2_client_credentials with a fixed HTTPS token_url on a requested host and explains the host approval.",
         "Mentions the v0.22.0 requirement and Release Action v1.4.0+ for CI."
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "We maintain Rust, JavaScript and Python Wormation plugins. Rust still pulls the server Git repo, and our other builds copy node.wit. How do we migrate to SDK 0.1.1? Advice only.",
+      "expected_output": "Use exact registry pins and the packaged WIT, refresh lockfiles and verify each guest against the intended host.",
+      "files": [],
+      "assertions": [
+        "Replaces the Rust Git dependency with wormation-plugin-sdk =0.1.1 with the guest feature.",
+        "Pins @wormation/plugin-sdk to 0.1.1 and resolves witPath from its /build entry in Node.",
+        "Pins wormation-plugin-sdk==0.1.1 on PyPI and uses wit_path() and the installed package parent for componentize-py.",
+        "Keeps wormation:node@0.2.0 distinct from plugin and SDK versions, checks WIT digests, updates lockfiles and runs build.sh and check.py."
+      ]
     }
   ]
 }
