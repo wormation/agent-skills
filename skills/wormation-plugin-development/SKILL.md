@@ -45,19 +45,19 @@ If you lack access, ask a project maintainer to add it.
 ## Choose the published SDK
 
 For new guests or a requested upgrade, use the matching package from
-[SDK 0.1.1](https://github.com/wormation/plugin-sdk/releases/tag/v0.1.1).
+[SDK 0.2.0](https://github.com/wormation/plugin-sdk/tree/v0.2.0).
 Keep existing pins for unrelated edits. The SDK, host and plugin have
 independent versions. Use the installed package's WIT and bindings together.
 
-- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.1.1 --features guest`.
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.2.0 --features guest`.
   For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
   Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
-- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.1.1`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.2.0`.
   Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
   and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
   `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin`
   to jco with `wit` set to `witPath`.
-- **Python (PyPI):** `uv add wormation-plugin-sdk==0.1.1` updates `pyproject.toml`
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.2.0` updates `pyproject.toml`
   and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
   In the build script, `import wormation_plugin_sdk as sdk` and pass
   `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
@@ -66,7 +66,7 @@ independent versions. Use the installed package's WIT and bindings together.
 
 For templates with `sdk-wit.sha256`, compare the installed `node.wit` digest
 with `sha256` in the release's `release.json` before changing the pin.
-SDK 0.1.0 and 0.1.1 have identical WIT. Rebuild and run the checks below.
+SDK 0.2.0 keeps the default WIT from 0.1.1. Rebuild and run the checks below.
 
 ## Choose the execution contract
 
