@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-packaging
-description: Build, sign and test local .wormation-plugin bundles. Use for plugin pack and test, standalone credential providers, version compatibility and diagnosing manifest errors, failed uploads or missing nodes from supplied evidence.
+description: Build, sign and test local .wormation-plugin bundles. Use for plugin pack and test, SDK 0.3.0 generated credential manifests, standalone providers and contract pins, WIT protocol compatibility, and diagnosing manifest errors, failed uploads or missing nodes from supplied evidence.
 license: MIT
 ---
 
@@ -12,23 +12,90 @@ administration are outside this skill. Diagnose runtime issues from supplied
 errors, versions and configuration. Use the user's `wormation-server` binary
 or `WORMATION_SERVER` absolute path. Local CLI checks need no database.
 
+## Check an SDK 0.3.0 upgrade
+
+The SDK version, WIT protocol, plugin manifest version and host version are
+independent. SDK 0.3.0 adds forms and build-time credential presets to both
+worlds. Both WIT contracts match SDK 0.2.0. Keep the existing world when
+adopting helpers.
+
+1. Check the exact SDK version in `Cargo.lock`, `package-lock.json` or
+   `uv.lock`. Use the installed package's WIT. Compare its `node.wit` digest
+   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.3.0/release.json).
+2. Rebuild and run `wasm-tools component wit plugin.wasm`. Match the **export**
+   to the manifest before packing:
+
+   | Export | World and Rust features with forms | WIT digest key | Manifest |
+   |---|---|---|---|
+   | `wormation:node/node@0.2.0` | `plugin`, `guest,forms` | `sha256` | Omit `protocol` and `execution` (Wormation 0.26+) |
+   | `wormation:node/node@0.3.0` | `plugin-v3`, `guest-v3,forms` | `extensions["wit-v3"].sha256` | `protocol = "0.3.0"` and one matching execution table per kind (0.28+ with protocol enabled) |
+
+3. If the export changed unexpectedly, check the guest imports, Rust features
+   or the world passed to jco/componentize-py. Restore the intended build
+   and recheck the export. Changing the manifest alone cannot change the WASM.
+4. Compare old and new parsed `config-schema` objects. Preserve field order,
+   defaults, selector values, expression flags and visibility. Run the SDK
+   `schema` check on the whole object, including the 32 KiB UTF-8 limit.
+   For large catalogues run this in a native test before packing.
+
+## Check generated credential fragments
+
+Run the helpers at build time with metadata only. Compare the output against
+the corresponding keys in the parsed TOML or JSON **before** packing. Keep
+the package ID, version, kinds, icons and execution policy in the manifest.
+
+- **Plugin-owned account:** `connection` emits `credential_types` and
+  `credential_bindings`. Check the bearer, API key header, Basic or OAuth
+  client credentials mapping, field names, secrecy and bound kinds. The
+  `header` preset uses the `value` role (default field `api_key`). Bindings
+  default to required and `expose` defaults to false. Add host policy separately:
+  exact `hosts` for a fixed `origin`, or `tenant_hosts` / `hosts_from_credentials`
+  for `service_url`. Include any OAuth token host. Keep `http_credential` off.
+- **Provider-owned account:** `provider` builds the consumer fragment below.
+  Keep the provider's credential definitions and destination policy out of
+  the consumer source manifest.
+
+Helper validation checks the input shape and basic destination syntax.
+Run `plugin pack` on the complete manifest and freshly built component to
+check URLs, header restrictions, host policy, declared kinds and protocol.
+Neither step grants access to a tenant account.
+
 ## Share accounts across independent plugins (v0.23.0+)
 
 The packer and target runtime must support v0.23.0+. The data-only provider declares
 `credential_provider = true`, `kinds = []`, credential types and destination
-policy. Omit the component and bindings. In each consumer set
-`requires_provider = "shop-accounts@1.0.0"` and bind the provider's type
-IDs to the consumer's kinds with `[[credential_bindings]]`.
+policy. Omit the component and bindings. Pack it first:
 
 ```sh
 cli="${WORMATION_SERVER:-wormation-server}"
 "$cli" plugin pack --manifest provider.toml --output accounts.wormation-plugin
+```
+
+Use the full `id@version#sha256` printed on stderr after `Credential provider:`.
+SDK 0.3.0's `provider` requires a three-part numeric version and the canonical
+contract digest (64 lowercase hex characters). A short `id@version` pin or a
+digest computed from the file or empty component will fail validation or
+packing. Generate each consumer's bindings, for example:
+
+```python
+from wormation_plugin_sdk.forms import provider
+
+def orders_binding(pin):
+    return provider({"pin": pin, "types": ["shop"], "kinds": ["shop.orders"]})
+```
+
+Merge `requires_provider` and `credential_bindings` into `orders.toml`.
+Each requested type gets a binding for the supplied local kinds. Use
+`"required": False` in the input dictionary only for an optional selection.
+Supply the matching provider source to the packer:
+
+```sh
+cli="${WORMATION_SERVER:-wormation-server}"
 "$cli" plugin pack --manifest orders.toml --component orders.wasm \
   --provider-manifest provider.toml --output orders.wormation-plugin
 ```
 
-Pin the printed `id@version#sha256` in `requires_provider` for reproducible
-builds. When signing, use the same key. Changes to types or host policy
+When signing, use the same key. Changes to types or host policy
 require a new provider version and updated pins. Document the tenant package
 dependencies: the provider comes first and remains disabled. Its destination
 and type approvals are separate from each consumer's authorization in the
@@ -36,12 +103,12 @@ same tenant. Provider accounts outlive the last consumer.
 
 ## Check extended packages before release
 
-For `protocol = "0.3.0"` inspect `wasm-tools component wit plugin.wasm`
-for `wormation:node/node@0.3.0`. Build the `plugin-v3` world with SDK 0.2.0.
-Compare each `[execution."local.kind"]` entry's `automatic_retry` and
-`requires` with its descriptor. A 0.27 CLI cannot verify this world. Pin a
-shared release action revision with a compatible verifier and, for JavaScript
-or Python, pin the digest of `wit-v3/node.wit` in `sdk-wit.sha256`.
+For `plugin-v3`, compare each `[execution."local.kind"]` entry's
+`automatic_retry` and `requires` with its descriptor. A 0.27 CLI cannot
+verify this world. Pin a shared release action revision with a compatible
+verifier. Check the digest file the build actually reads: a template can
+pin `wit/node.wit` in `sdk-wit.sha256` and `wit-v3/node.wit` separately
+in `clock-wit.sha256`.
 
 For a data-only provider use `language: provider` or `auto` with a
 provider-aware action. For a dependent guest include `provider.toml` beside
@@ -95,6 +162,14 @@ chat. Changing the component or manifest requires signing again.
 
 ## Check credential compatibility
 
+**Verify credentials come before all configuration fields.** Include this
+in the tenant handoff: in the sidebar and expanded inspector, check that one
+connection picker precedes Resource, Operation and all other settings in
+display and Tab order. Several compatible types share that picker. Unbound
+kinds have none. The editor uses the host binding for placement; the guest
+must omit `credential` from `fields`. Local `plugin pack` and `plugin test`
+cannot verify the rendered order.
+
 For generic HTTP credentials use `http_credential = true` with an exact hostname
 in `hosts`. The grant covers every kind in the tenant package version.
 Directory loading has no saved credential grant. For a missing picker,
@@ -117,7 +192,8 @@ With `hosts_from_credentials`, only the type needs approval and a credential's
 Service URL may be any public HTTPS origin. With `tenant_hosts`, the exact
 hostname must be on the tenant's list. For a failed authenticated call,
 compare the node's base URL with the credential's Service URL. Private
-networks stay blocked for tenant packages in every mode.
+addresses are blocked by default. Where supported, they also need an
+installation administrator's network allowlist for this tenant.
 
 Changing a Service URL requires re-entering secrets in the same save.
 Without approval for the OAuth token URL's host, the type
@@ -140,14 +216,11 @@ and workers. Use a compatible release or a matching local
 
 ## Diagnose the first failing stage
 
-For SDK upgrades, check the resolved `wormation-plugin-sdk` (Cargo or PyPI)
-or `@wormation/plugin-sdk` (npm) in the lockfile. SDK 0.1.1 uses the same
-`wormation:node@0.2.0` contract as 0.1.0. Rebuild from the locked packages
-before packing. The manifest version identifies the plugin, not the SDK.
-
-Run `wasm-tools component wit plugin.wasm` to inspect the compiled namespace.
-Default SDK guests export `wormation:node/node@0.2.0`. For link errors, verify that
-the CLI, CI verifier, servers and workers support the compiled contract.
+For link errors, compare the compiled export with the CLI, CI verifier,
+server and worker versions. For helper errors, follow the field path
+(`fields[2].default`, `credential_types.fields.value`, `requires_provider`)
+back to the build inputs. If a valid schema exhausts fuel in `descriptors()`,
+serialize static JavaScript and Python forms at module scope.
 
 Check component conversion and WIT imports for load errors; manifest kinds,
 signature policy, immutable version conflicts and the 24 MiB component limit

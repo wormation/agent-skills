@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-development
-description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for a new custom Wormation node, node palette placement and categories, plugin credentials, authenticated HTTP calls, OpenTelemetry tracing, plugin-hello-* template projects, WIT guest bindings, item transforms or dynamic output ports. For JavaScript inside one workflow use the Code node instead.
+description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for Wormation Plugin SDK upgrades, SDK versus protocol compatibility, WIT guest bindings, plugin-hello-* templates, palette placement, credentials, authenticated HTTP, tracing, item transforms and dynamic output ports. For JavaScript inside one workflow use the Code node instead.
 license: MIT
 ---
 
@@ -44,44 +44,64 @@ If you lack access, ask a project maintainer to add it.
 
 ## Choose the published SDK
 
-For new guests or a requested upgrade, use the matching package from
-[SDK 0.2.0](https://github.com/wormation/plugin-sdk/tree/v0.2.0).
-Keep existing pins for unrelated edits. The SDK, host and plugin have
-independent versions. Use the installed package's WIT and bindings together.
+**SDK 0.3.0 adds optional form and credential helpers. Upgrading the SDK
+alone keeps the current protocol.** Both WIT worlds are unchanged from
+SDK 0.2.0. Check the existing guest imports, build flags and manifest first.
+Preserve the world on an SDK upgrade and the SDK pin on unrelated edits.
+Honor an explicitly requested older SDK; use hand-written fields before 0.3.0.
 
-- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.2.0 --features guest`.
+For new guests and requested upgrades to [SDK 0.3.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.3.0),
+use the exact pin for your language. The following commands target the default world:
+
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.3.0 --features guest,forms`.
+  `forms` is optional. For an existing `guest-v3` dependency keep `guest-v3`
+  and add `forms` to its feature list. Keep `serde_json` as a direct
+  dependency when using `json!`.
   For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
   Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
-- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.2.0`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.3.0`.
   Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
   and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
-  `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin`
+  `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin --disable all`
   to jco with `wit` set to `witPath`.
-- **Python (PyPI):** `uv add wormation-plugin-sdk==0.2.0` updates `pyproject.toml`
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.3.0` updates `pyproject.toml`
   and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
   In the build script, `import wormation_plugin_sdk as sdk` and pass
   `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
   `Path(sdk.__file__).parent.parent` as an extra `componentize -p` search
-  path. Keep `stubs/` on the editor path only.
+  path. Include `--stub-wasi`. Keep `stubs/` on the editor path only.
 
-For templates with `sdk-wit.sha256`, compare the installed `node.wit` digest
-with `sha256` in the release's `release.json` before changing the pin.
-SDK 0.2.0 keeps the default WIT from 0.1.1. Rebuild and run the checks below.
+Use the installed WIT and bindings together. Compare `node.wit` with the
+matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.3.0/release.json):
+`sha256` for `wit/`, `extensions["wit-v3"].sha256` for `wit-v3/`.
+An upgrade from 0.2.0 needs no change to a matching `sdk-wit.sha256`
+or `clock-wit.sha256`. Rebuild from the lockfile, run `python3 check.py`
+where provided and check `wasm-tools component wit plugin.wasm`.
 
 ## Choose the execution contract
 
-Keep the default `plugin` world for 0.26/0.27 hosts. For item errors, typed
-rendering, time, retry opt-out or scoped operations, verify that the packer,
-server and workers support `wormation:node@0.3.0` and the cluster has enabled
-it. Use SDK 0.2.0 with world `plugin-v3`:
+The default `plugin` world exports `wormation:node/node@0.2.0` and works on
+Wormation 0.26+, including 0.27. Omit `protocol` and `execution` in its
+manifest. Adding `forms` needs no new host calls, execution tables or grants.
 
-- Rust: feature `guest-v3`, `guest_v3::export_v3!`.
-- JavaScript: `@wormation/plugin-sdk/v3`, `witV3Path` from the build module.
-- Python: `wormation_plugin_sdk.v3.guest`, `wit_v3_path()` and `v3/stubs`.
+Opt in to `plugin-v3` for execution features such as typed per-item rendering,
+item errors, time or retry opt-out. It exports `wormation:node/node@0.3.0`.
+Verify Wormation 0.28+ support in the packer, CI verifier, server and all
+workers, and confirm cluster activation. Use the matching entry points:
 
-Match every descriptor to `protocol = "0.3.0"` and an execution table:
+- Rust: feature `guest-v3`, `use wormation_plugin_sdk::guest_v3;` and
+  `guest_v3::export_v3!(MyNode with_types_in guest_v3)`.
+- JavaScript: `@wormation/plugin-sdk/v3`, `witV3Path` from the build module
+  and `--world-name plugin-v3`.
+- Python: `wormation_plugin_sdk.v3.guest`, `wit_v3_path()`, `-w plugin-v3`
+  and `v3/stubs` for the editor.
+
+Only for this world, set the top-level protocol and match each exported
+kind's execution table to its descriptor:
 
 ```toml
+protocol = "0.3.0"
+
 [execution."acme.create"]
 automatic_retry = false
 requires = ["expressions", "http", "batch"]
@@ -101,6 +121,42 @@ and its `binary.id`. Keep transfers outside batch mode. Use an isolated
 `approval` kind to send one notification with `{"$approval":"approve"}` and
 `{"$approval":"reject"}` as button IDs. The host owns decisions and callbacks.
 Uploads and notifications require `automatic_retry = false`.
+
+## Adopt reusable fields and credentials
+
+**Put the credential picker before all configuration fields.** In a new
+node form, let users choose or create the connection first, then select
+Resource and Operation, enter identifiers and payload, and set paging or
+output options. Skip unused steps. The host supplies one picker per bound
+kind, even for several credential types. Leave `credential` out of the
+guest's `fields` array. Unbound kinds start with their first configuration field.
+
+Use the same forms module for either guest world:
+
+| Language | Node descriptor | Build-time manifest helpers |
+|---|---|---|
+| Rust | `use wormation_plugin_sdk::forms::{self, Field, schema};` then `.render()` each field | `forms::connection(&spec)?`, `forms::provider(&spec)?`; a native build script can enable `forms` alone in `[build-dependencies]` |
+| JavaScript | `import * as f from "@wormation/plugin-sdk/forms"` | `f.connection(spec)`, `f.provider(spec)` |
+| Python | `from wormation_plugin_sdk import forms as f` | `f.connection(spec)`, `f.provider(spec)` |
+
+1. Generate credential metadata before packing. `connection` returns
+   `credential_types` and `credential_bindings` for bearer, header API key,
+   Basic or OAuth client credentials. Add destination policy separately.
+   For a shared provider, `provider` takes the exact `id@version#sha256` pin,
+   `types` and `kinds` and returns `requires_provider` and bindings.
+   Keep secrets in Credentials and let the host inject authentication.
+2. Compare the original parsed schema with the new one. Preserve field
+   order, stored choice values, defaults, `showIf` and expression flags.
+   `operation` and `resource` default to fixed selectors. Use `select` for
+   a legacy expression-capable selector and retain its original flags.
+3. Validate the full `{fields: [...]}` object with `schema` and return a
+   compact JSON string in the descriptor. Serialize static schemas once at
+   module scope in JavaScript and Python. Large Rust catalogues can validate
+   in a native test to conserve WASM fuel. Check active values in `execute`
+   and ignore retained hidden settings. See `wormation-plugin-forms` for examples.
+4. Compare the generated fragment with the parsed manifest, then run
+   `plugin pack` to validate destinations, headers and bindings. Verify the
+   picker order in the editor separately.
 
 ## Implement the default guest
 
@@ -296,7 +352,7 @@ Use a static `operation` select for meaningful labels. Never put URLs, IDs,
 payloads, credentials or raw errors into telemetry. Keep exporters and trace
 headers in the host; a guest needs no collector grant.
 
-With Rust SDK 0.1.1 and the `guest` feature, call `guest::telemetry::fallback()` when
+With Rust SDK 0.1.1 or later and the `guest` feature, call `guest::telemetry::fallback()` when
 switching lookup strategies. Use `batch()` or `once()` for execution mode.
 Keep `let _item = guest::telemetry::item();` in the loop body and scope
 `let _phase = guest::telemetry::phase(guest::telemetry::Phase::Transform);`
@@ -324,7 +380,7 @@ Use `wormation-server` on PATH or set `WORMATION_SERVER` to an absolute path.
 Rust requires `wasm32-unknown-unknown` and `wasm-tools component new` after
 building the cdylib. JS uses jco with `--disable all`; Python uses
 componentize-py with `--stub-wasi`. The template `build.sh` scripts supply the flags.
-Use `plugin.wasm`, not the Rust core module.
+Use the resulting component `plugin.wasm`.
 
 Report the changed files, kind, component path, checks and limitations.
 The development deliverable is the tested `plugin.wasm`. For release artifacts

@@ -170,7 +170,7 @@
     },
     {
       "id": 15,
-      "prompt": "My title setting should default to the input title only when omitted. Users also want a saved webhook URL. What goes in the 0.3 form?",
+      "prompt": "My protocol 0.3.0 node's title setting should default to the input title only when omitted. Users also want a saved webhook URL. What goes in the form?",
       "expected_output": "Render a declared expression field through the host and use a separate credential.",
       "files": [],
       "assertions": [
@@ -187,6 +187,76 @@
         "Requires a compatible verifier and activated 0.3 host for the upload guest.",
         "Pins the canonical provider contract and verifies the exact route and scope.",
         "Requires explicit binary-upload permission for the qualified kind."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "We have SDK 0.3.0 installed for a JavaScript issues plugin. Show a reusable List/Create form with a project, repeated query keys and a create-only payload. What happens when we switch back to List?",
+      "expected_output": "Build an ordered form with the forms module and explain execution checks.",
+      "files": [],
+      "assertions": [
+        "Uses @wormation/plugin-sdk/forms, operation, identifier, queryParameters, when, payload and schema.",
+        "Preserves ordered duplicate names and distinguishes per-item templates from $expressions.",
+        "Ignores retained write inputs on List and validates active inputs in the guest."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Our Rust and Python shop plugins share a token, default store and shop URL. With the new SDK forms helpers, which inputs should a Get product node ask for? Can we put a hidden token on the node?",
+      "expected_output": "Keep the SKU and optional store override on the node. Bind a provider-owned account.",
+      "files": [],
+      "assertions": [
+        "Rejects storing the token in node fields and places account settings on the credential.",
+        "Uses a provider pin and per-consumer bindings with separate approvals.",
+        "Uses expose only for required public metadata and keeps the host picker first."
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "We're on Wormation 0.27 with default Rust, JavaScript and Python guests built with SDK 0.2.0. If we upgrade to SDK 0.3.0 for forms, do we need to change protocol or workers? Give exact dependencies, imports and compatibility checks. We also have a separate Rust guest already on plugin-v3 for a newer cluster. Advice only.",
+      "expected_output": "Upgrade all three SDKs while preserving each guest's existing world, execution policy and compatible host.",
+      "files": [],
+      "assertions": [
+        "Keeps the default plugin world on Wormation 0.27 with no worker upgrade, protocol field or execution tables for forms.",
+        "Pins all three packages to 0.3.0, using guest and forms in Rust, @wormation/plugin-sdk/forms in JavaScript and wormation_plugin_sdk.forms in Python.",
+        "Retains guest-v3 with forms and matching execution declarations for the opt-in guest on an enabled Wormation 0.28+ cluster.",
+        "Updates lockfiles, checks the packaged WIT digest for each world and verifies the actual export with wasm-tools component wit."
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Show equivalent SDK 0.3.0 Rust and Python forms for a Wormation List/Create node. Default to List. Offset defaults to zero and appears only on List when Return all pages is off. My showIf uses [false] and fails. Include schema validation and serialization, and explain how to handle saved hidden values. Advice only.",
+      "expected_output": "Build and validate matching conditional paging controls, explain the string condition and preserve typed defaults.",
+      "files": [],
+      "assertions": [
+        "Uses working Rust and Python SDK 0.3.0 builders with a List default, a boolean switch and numeric offset zero.",
+        "Combines operation and switch conditions with AND, comparing the switch to the string \"false\" in showIf.",
+        "Validates the complete schema and serializes it once, using compact UTF-8 JSON at module scope in Python.",
+        "Ignores retained offset values on Create or when returning all pages and validates active inputs in execute."
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "I installed SDK 0.3.0 for my Python orders plugin. forms.provider rejects the pin shop-accounts@1.2.0. The provider owns type shop and the destination. What should the build script generate for shop.orders, how do I pack both files, and what approvals remain? The WASM exports wormation:node/node@0.2.0. Advice only.",
+      "expected_output": "Use the canonical provider pin in a consumer-only fragment, pack with the provider manifest and keep the default protocol.",
+      "files": [],
+      "assertions": [
+        "Packs a data-only provider without a component and uses the full id@version#sha256 contract pin printed by the packer.",
+        "Calls the Python provider helper with pin, types and kinds and emits only requires_provider and credential_bindings for the consumer.",
+        "Packs the consumer with --provider-manifest and its WASM component, omitting protocol and execution for the default export.",
+        "Keeps the provider disabled, checks its destination and credential type approvals, and authorizes the consumer separately."
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "Our Wormation SDK 0.3.0 shop.orders node accepts either a token or an OAuth account. ListNodeTypes shows credential after Resource, Operation and Order ID. Should I move it or add two pickers in the guest schema? What order should users see and how do I check it? The same package has an unbound shop.format kind. Advice only.",
+      "expected_output": "Explain the host-managed connection picker and verify that it precedes the node configuration fields.",
+      "files": [],
+      "assertions": [
+        "Puts a single credential picker before Resource, Operation and Order ID, even with multiple compatible credential types.",
+        "Uses manifest bindings, keeps credential out of the guest fields and preserves the order of the other fields.",
+        "Omits the picker for shop.format and keeps the selected connection when switching operations.",
+        "Checks display and keyboard order in the sidebar and expanded inspector independently of raw descriptor order and local CLI results."
       ]
     }
   ]

@@ -53,9 +53,14 @@ new agent session and try one of the prompts below.
 
 | Skill | Example request |
 |---|---|
-| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Create a Python node that normalizes email addresses. Preserve other fields and test it with two items. |
-| [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Show a prefix only in custom mode. Verify the saved node ignores the hidden prefix in standard mode. |
-| [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Build and test a `.wormation-plugin` bundle for one tenant. Explain how to keep the previous version running. |
+| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.3.0 and keep it working on Wormation 0.27. |
+| [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Build a List/Create form in Python with list-only paging, a create-only payload and a saved shop connection. |
+| [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Verify the generated credential bindings, pack a provider and its consumer, and check the compiled protocol. |
+
+**Choose credentials before configuring the node.** For a node with a
+credential binding, the editor shows one connection picker first, followed by
+Resource, Operation, required inputs and optional settings. Declare the binding
+in the manifest and leave `credential` out of the guest's `fields` array.
 
 ## Operator handoff
 
@@ -119,20 +124,35 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-The standalone [plugin SDK v0.1.1](https://github.com/wormation/plugin-sdk/releases/tag/v0.1.1)
-uses `wormation:node@0.2.0`. For a new guest or an SDK upgrade, run the
-command for your language and commit the updated dependency and lockfile:
+## Use SDK 0.3.0
+
+[SDK 0.3.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.3.0) adds
+reusable form fields, schema validation and credential presets. **Upgrading
+the SDK leaves the plugin protocol unchanged.** Both WIT contracts match
+SDK 0.2.0. You can adopt one field at a time alongside existing JSON and TOML.
+
+For a new default guest, run the command for your language and commit the
+dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.1.1 --features guest` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.1.1` |
-| PyPI | `uv add wormation-plugin-sdk==0.1.1` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.3.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.3.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.3.0` |
 
-The SDK and Wormation runtime have independent versions. Check that the packer,
-CI verifier, servers and workers support the plugin's manifest and WIT contract.
-Standalone credential providers and host-managed plugin tracing need Wormation
-**v0.23.0** or later.
+For an existing plugin, keep its guest bindings and WIT world:
+
+| World | Compiled export | Manifest | Wormation |
+|---|---|---|---|
+| `plugin` (default) | `wormation:node/node@0.2.0` | Omit `protocol` and `execution` | 0.26+ |
+| `plugin-v3` (opt-in) | `wormation:node/node@0.3.0` | `protocol = "0.3.0"` and matching execution policy per kind | 0.28+ with the protocol enabled |
+
+Use `guest-v3,forms` for Rust plugins already on `plugin-v3`. Both worlds
+use the same [form builders](skills/wormation-plugin-forms/SKILL.md#build-the-same-form-in-each-language).
+Generate `connection` or `provider` fragments in the build script. Rebuild,
+check `wasm-tools component wit plugin.wasm`, and run `plugin pack` against
+the complete manifest. Tenant approval and credential testing are separate
+steps. Keep previously installed versions available to pinned flows.
 
 ## Contributing
 
