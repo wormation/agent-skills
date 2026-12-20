@@ -181,6 +181,10 @@ The host supplies `credential`, `binding` and `confirm` selectors to editors.
 Changing target requires fresh confirmation. Never put secret fields, custom
 paths, expressions or a raw data switch on these forms. Require rebinding
 after a tenant import. An uncertain write needs operator reconciliation.
+For scoped Forgejo groups, the administrator binds exactly one action from
+the `protectedHttp` array. Use the host selectors even for projected reads.
+Check the actor and receiver for federation. Keep GPG challenges and external
+proofs in their separate protected credentials.
 
 ## Offer the full HTTP response
 

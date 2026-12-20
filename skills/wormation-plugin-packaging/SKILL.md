@@ -137,6 +137,10 @@ profile. Check rejection with one requirement removed. Install the exact
 digest, grant each operation separately and test with distinct canaries.
 Verify zero sends on unauthorized targets, sealed capture and authorized
 consumption. A lost acknowledgement must block replay until reconciliation.
+For plan 314 scoped arrays require `protected-forgejo-v2` plus each
+applicable grant. Test `protected-read` with empty and duplicate results
+and `protected-forgejo-sign` with two approved hosts, a dedicated actor,
+an independent signature verifier and a mixed fleet denial.
 
 ## Build a tenant package
 

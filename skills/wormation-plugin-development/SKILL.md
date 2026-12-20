@@ -197,6 +197,13 @@ only. For `updateRepoSecret`, PUT `{}` with no headers; the worker injects
 `data`. Capture returns only `id` and `captured`. Never add a raw response
 or ordinary fetch fallback. Request a reviewed host profile for other routes.
 
+On a plan 314 host, use a `protectedHttp` array for scoped Forgejo actions
+with matching effects, output and credential types. Use the host-supplied
+`action`. A `protected-read` guest receives a completion marker; the worker
+emits the approved records. For `protected-forgejo-sign` send the reviewed
+method and URL without headers or a body. The worker constructs the activity
+and signs it. Never handle an actor's key or signature in guest code.
+
 ## Return HTTP responses as items
 
 Follow **HTTP Request v2** for new HTTP-backed operations. In both WIT worlds

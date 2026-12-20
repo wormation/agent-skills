@@ -272,7 +272,7 @@
       ]
     },
     {
-      "id": 25,
+      "id": 28,
       "prompt": "With the 0.4.0 candidate SDK, show a plugin form where List works for issues and pull requests but Review is searchable as PR only for pull requests. Preserve IDs and explain older host behavior.",
       "expected_output": "Use a preceding literal resource and one dependent, searchable operation, with local filtering and a mandatory dependent-choices requirement.",
       "files": [],
@@ -315,6 +315,17 @@
         "Declares a repositories string field followed by a branches string with lookupParent and matching per-field requirements.",
         "Uses a saved forgejoApi account and separate lookup grants, with fresh lookup_plugin_choices consent for OAuth.",
         "Preserves manual values and mappings, rejects stale pages and makes zero requests when reopening a draft."
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "Package a Wormation plugin for Forgejo token lists and signed ActivityPub outboxes. Can I share a single HTTP node and supply the signature in my workflow?",
+      "expected_output": "Separate scoped groups with dedicated accounts, worker projections and worker signing.",
+      "files": [],
+      "assertions": [
+        "Uses protectedHttp arrays, host-owned selectors and separate action bindings.",
+        "Requires protected-forgejo-v2 and protected-read plus protected-forgejo-sign for signed reads.",
+        "Tests empty collections, hidden token fragments, verified signatures, approved actor and destination hosts, and rejection on a mixed fleet."
       ]
     }
   ]
