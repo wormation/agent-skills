@@ -294,6 +294,17 @@
         "Checks mocked responses locally and calls for tenant verification of live HTTP.",
         "Treats the changed default as breaking, keeps the old package enabled for pinned flows and checks downstream paths and item counts in a draft upgrade."
       ]
+    },
+    {
+      "id": 25,
+      "prompt": "Build a Wormation plugin for Forgejo repository secret updates and scoped account token issuance. Can I use a password input and return the full response? Explain packaging and recovery.",
+      "expected_output": "Separate protected profiles with dedicated accounts, administrator approval and sealed single-use capture.",
+      "files": [],
+      "assertions": [
+        "Uses isolated non-retryable updateRepoSecret and userCreateToken kinds with host-owned selectors.",
+        "Requires separate protected-input and protected-capture grants and rejects raw data or literal secrets.",
+        "Checks installed digest and receipt-only output, prevents replay and requires reconciliation after a lost reply."
+      ]
     }
   ]
 }

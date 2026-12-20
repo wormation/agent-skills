@@ -187,6 +187,16 @@ Use the same forms module for either guest world:
 5. Instances are fresh per execution. Use only declared host imports (logging
    and HTTP); no direct WASI filesystem, process, network or secret access.
 
+## Send or receive a protected field
+
+For a supported protected profile use the SDK `fixtures/v3/protected.*`
+example. Declare `protectedHttp` on an isolated, installed 0.3.0 HTTP kind
+with `requiredHttpCredential: true`, `fields: []`, static main ports and no
+batch or automatic retry. Build the public request from the supplied target
+only. For `updateRepoSecret`, PUT `{}` with no headers; the worker injects
+`data`. Capture returns only `id` and `captured`. Never add a raw response
+or ordinary fetch fallback. Request a reviewed host profile for other routes.
+
 ## Return HTTP responses as items
 
 Follow **HTTP Request v2** for new HTTP-backed operations. In both WIT worlds

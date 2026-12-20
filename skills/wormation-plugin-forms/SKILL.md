@@ -156,6 +156,15 @@ fn config_schema() -> Result<String, String> {
 For large Rust catalogues validate the exact schema in a native test before
 packing. The guest can then serialize it once within the descriptor fuel limit.
 
+## Configure protected actions
+
+Leave `fields` empty for `protectedHttp`. An administrator binds a dedicated
+connection, concrete target and separate protected input or new destination.
+The host supplies `credential`, `binding` and `confirm` selectors to editors.
+Changing target requires fresh confirmation. Never put secret fields, custom
+paths, expressions or a raw data switch on these forms. Require rebinding
+after a tenant import. An uncertain write needs operator reconciliation.
+
 ## Offer the full HTTP response
 
 The `body` payload above is for the outgoing request. By default, return the

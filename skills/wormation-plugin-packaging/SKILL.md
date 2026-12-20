@@ -128,6 +128,16 @@ Remove unused formats from both lists. Verify that a mismatch fails packing.
 Upgrade the verifier, server and workers first. Approve each operation on
 the installed kind; a development link cannot exercise transfers.
 
+## Verify protected HTTP
+
+Use a host supporting plan 316. Match `http_credential = true`, `http`,
+`required-http-credential` and the exact `protected-input`,
+`protected-capture` or `protected-consume` requirements of each isolated
+profile. Check rejection with one requirement removed. Install the exact
+digest, grant each operation separately and test with distinct canaries.
+Verify zero sends on unauthorized targets, sealed capture and authorized
+consumption. A lost acknowledgement must block replay until reconciliation.
+
 ## Build a tenant package
 
 If source changed, run the project's build and tests first. The standalone
