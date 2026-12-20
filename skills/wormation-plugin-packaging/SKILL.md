@@ -148,6 +148,21 @@ Use an existing protected file containing a hex Ed25519 seed paired with the
 server's trusted public key. Never print or commit the seed or ask for it in
 chat. Changing the component or manifest requires signing again.
 
+## Verify HTTP integration output
+
+Compare response fixtures with the actual `main` items. For new operations,
+expect the parsed object directly and one item per top-level array element
+in order. Preserve service fields named `body`, `headers` or `status`. Check
+that only explicit full-response mode adds a `{status, headers, body}` wrapper
+and keeps a list in one item. Use guest tests with mocked responses and
+include a real call in the tenant checklist.
+
+Changing the default wrapper or item count is a breaking change. Release a
+new package version and keep the old version enabled for pinned flows and
+runs. In a draft, check mappings such as `{{ $json.body.id }}` → `{{ $json.id }}`
+and verify how many times downstream actions run for a list or `[]`. Where
+supported, enable **Raw data (full response)** to retain the envelope.
+
 ## Document the release
 
 - **Tenant package:** A node's `.wormation-plugin` is JSON containing the

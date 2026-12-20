@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-development
-description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for Wormation Plugin SDK upgrades, SDK versus protocol compatibility, WIT guest bindings, plugin-hello-* templates, palette placement, credentials, authenticated HTTP, tracing, item transforms and dynamic output ports. For JavaScript inside one workflow use the Code node instead.
+description: Create, modify, build and test standalone Wormation WebAssembly nodes in Rust, JavaScript or Python. Use for Wormation Plugin SDK upgrades, SDK versus protocol compatibility, WIT guest bindings, plugin-hello-* templates, palette placement, credentials, authenticated HTTP, mapping API responses to items, tracing, item transforms and dynamic output ports. For JavaScript inside one workflow use the Code node instead.
 license: MIT
 ---
 
@@ -172,11 +172,47 @@ Use the same forms module for either guest world:
    settings as configuration errors. For conditional controls see
    `wormation-plugin-forms` if installed.
 4. Read `context.inputs` by port. Each `items` string encodes an array of objects.
-   Preserve unrelated fields and item order unless the task says otherwise.
+   Process every input in order. For transforms, preserve unrelated fields.
+   For HTTP integrations, [map responses to items](#return-http-responses-as-items).
    Return arrays of objects on declared ports. For dynamic outputs set the
    descriptor flag and ensure port discovery and execution agree for every config.
 5. Instances are fresh per execution. Use only declared host imports (logging
    and HTTP); no direct WASI filesystem, process, network or secret access.
+
+## Return HTTP responses as items
+
+Follow **HTTP Request v2** for new HTTP-backed operations. In both WIT worlds
+`http-fetch` returns status, headers and body bytes to the guest. The guest
+checks for HTTP and service errors, parses the response and emits the data
+directly. Keep credential redaction and error handling in effect in both modes.
+An order ID should be available as `{{ $json.id }}` without a `body` wrapper.
+
+| Parsed response | Default `main` items |
+|---|---|
+| `{"id":7,"body":"note","lines":[1,2]}` | `[{"id":7,"body":"note","lines":[1,2]}]` |
+| `[{"id":1},2,null,[3]]` | `[{"id":1},{"value":2},{"value":null},{"value":[3]}]` |
+| `[]` | `[]` |
+| `null` | `[{}]` |
+| `false` | `[{"value":false}]` |
+| `"ok"` | `[{"value":"ok"}]` |
+
+Split only a top-level array, once. Keep objects intact, including service
+fields named `body`, `status` or `headers`. Wrap scalars and every non-object
+array element in `value`. Preserve input, page and element order, including
+duplicates. Bound page counts, bytes and emitted items. For `plugin`, encode
+the array per port. For `plugin-v3`, emit one outcome per object with the
+request's source port and original index on every row (including batch offset).
+
+If users need HTTP metadata, offer **Raw data (full response)** as a static
+boolean `useRawData`. Default to `false` in the form and when omitted in
+`execute`; reject non-booleans. When enabled, emit one `{status, headers, body}`
+per successful input, keeping arrays intact. For combined pages use the first
+page's metadata. Keep binary downloads as host references with their metadata.
+
+Test the table with response fixtures, plus full mode, two inputs and an
+error. `plugin test` has no HTTP grant; verify live calls in a test tenant.
+Treat changing a shipped default as a breaking package upgrade. Preserve
+pinned versions and document how to update downstream expressions and counts.
 
 ## Place nodes in the palette
 

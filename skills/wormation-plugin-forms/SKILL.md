@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-forms
-description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement and field order, SDK 0.3.0 field builders, schema validation, conditional fields, paging, ordered query parameters, expression templates, connection presets, shared provider bindings and questions about dynamic choices or new widgets.
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement and field order, SDK 0.3.0 field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings and questions about dynamic choices or new widgets.
 license: MIT
 ---
 
@@ -56,7 +56,7 @@ with `select`. Keep stored option values stable even when labels change.
 These examples produce equivalent JSON. With a bound account the editor
 starts with **Connection → Operation → Project**. The guest fields start
 with Operation because the host supplies Connection. **Create** requires a
-body. **List** ignores a retained body and shows Offset only when Return all
+request body. **List** ignores a retained body and shows Offset only when Return all
 pages is off. `paging` adds an `operation` condition to the supplied fields;
 the guest implements pagination and limits.
 
@@ -129,6 +129,25 @@ fn config_schema() -> Result<String, String> {
 
 For large Rust catalogues validate the exact schema in a native test before
 packing. The guest can then serialize it once within the descriptor fuel limit.
+
+## Offer the full HTTP response
+
+The `body` payload above is for the outgoing request. By default, return the
+parsed API data directly, so the next node can read `{{ $json.id }}`. Split
+top-level arrays once and preserve nested fields, including a service's own
+`body`. If users need status and headers, add this optional output setting
+after the request fields, matching HTTP Request v2:
+
+```json
+{"name":"useRawData","label":"Raw data (full response)","type":"boolean",
+ "widget":"checkbox","default":false,"runtimeExpression":false,
+ "description":"Include status, headers and body in one item per request."}
+```
+
+Implement the switch in `execute`. Test omission and `false` with a two-order
+array (two items), then `true` (one item with the array under `body`). Reject
+the string `"false"`. Keep existing output selectors and saved values working
+when editing a released form.
 
 ## Validate the descriptor and the request
 

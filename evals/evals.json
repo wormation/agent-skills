@@ -258,6 +258,30 @@
         "Omits the picker for shop.format and keeps the selected connection when switching operations.",
         "Checks display and keyboard order in the sidebar and expanded inspector independently of raw descriptor order and local CLI results."
       ]
+    },
+    {
+      "id": 23,
+      "prompt": "My new Wormation plugin-v3 issues node uses http-fetch. What should the next node see by default for {\"id\":7,\"body\":\"note\",\"status\":\"open\",\"headers\":[]}, [{\"id\":1},2,null,[3]], [], null and false? Show main items and how to track the input when one request returns several results in a second batch window. Advice only.",
+      "expected_output": "Map the parsed API data to ordered HTTP Request v2 items in the guest and preserve the original source for every result.",
+      "files": [],
+      "assertions": [
+        "Maps the http-fetch reply in the guest and emits the issue unchanged, including its body, status and headers fields, without adding a transport wrapper.",
+        "Emits [{\"id\":1},{\"value\":2},{\"value\":null},{\"value\":[3]}] for the mixed array in order.",
+        "Distinguishes [] yielding no items, top-level null yielding [{}] and false yielding [{\"value\":false}].",
+        "Uses one plugin-v3 outcome per result with the same input port and batch.offset + local_index for all rows from that input."
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "Our released Wormation orders plugin returns {status, headers, body}. We want the new default to match HTTP Request v2. Create already has a body field and some users need rate-limit headers. Show the output setting, how a two-order list behaves, and how to test and roll out the change for pinned flows. Advice only.",
+      "expected_output": "Separate the request payload from a fixed full-response checkbox, verify both output shapes and document a breaking package upgrade.",
+      "files": [],
+      "assertions": [
+        "Keeps Create's request body and adds a static boolean useRawData labeled Raw data (full response), with default false and runtimeExpression false.",
+        "Tests omitted and false as two direct order items, true as one {status, headers, body} item with the whole list, and rejects the string \"false\".",
+        "Checks mocked responses locally and calls for tenant verification of live HTTP.",
+        "Treats the changed default as breaking, keeps the old package enabled for pinned flows and checks downstream paths and item counts in a draft upgrade."
+      ]
     }
   ]
 }

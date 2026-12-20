@@ -62,6 +62,12 @@ credential binding, the editor shows one connection picker first, followed by
 Resource, Operation, required inputs and optional settings. Declare the binding
 in the manifest and leave `credential` out of the guest's `fields` array.
 
+**Return API data directly.** Follow HTTP Request v2 for new HTTP integrations:
+an order is one item with `{{ $json.id }}`, and a top-level list of orders
+produces one item per order. The guest [maps the response to items](skills/wormation-plugin-development/SKILL.md#return-http-responses-as-items).
+Reserve the `{status, headers, body}` wrapper for an explicit full-response
+option. Changing an existing default requires a versioned migration.
+
 ## Operator handoff
 
 The skills work locally on plugin code, forms and release artifacts. Deployment
