@@ -272,6 +272,18 @@
       ]
     },
     {
+      "id": 25,
+      "prompt": "With the 0.4.0 candidate SDK, show a plugin form where List works for issues and pull requests but Review is searchable as PR only for pull requests. Preserve IDs and explain older host behavior.",
+      "expected_output": "Use a preceding literal resource and one dependent, searchable operation, with local filtering and a mandatory dependent-choices requirement.",
+      "files": [],
+      "assertions": [
+        "Declares runtimeExpression false on both selects and uses dependsOn and parents with stable string values.",
+        "List belongs to both resources. Review has the alias PR and only the pull request parent.",
+        "Search runs locally. Changing resource retains a valid operation and clears an invalid one without defaulting to a write.",
+        "Declares dependent-choices in protocol 0.3.0 requires and tests rejection by older hosts and invalid pairs on direct save."
+      ]
+    },
+    {
       "id": 24,
       "prompt": "Our released Wormation orders plugin returns {status, headers, body}. We want the new default to match HTTP Request v2. Create already has a body field and some users need rate-limit headers. Show the output setting, how a two-order list behaves, and how to test and roll out the change for pinned flows. Advice only.",
       "expected_output": "Separate the request payload from a fixed full-response checkbox, verify both output shapes and document a breaking package upgrade.",

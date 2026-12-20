@@ -51,6 +51,32 @@ Use `description` for persistent help and `placeholder` for an example.
 migrating a selector that accepts expressions, preserve its original flags
 with `select`. Keep stored option values stable even when labels change.
 
+### Local operation search (SDK 0.4.0 candidate)
+
+For large forms, filter a single literal Operation by the preceding literal
+Resource. For example, with the JavaScript forms module `f`:
+
+```js
+const fields = [
+  f.resource([f.option("issues", "Issues"), f.option("pulls", "Pull requests")]),
+  f.searchable(f.dependsOn(f.operation([
+    f.dependentOption("list", "List", ["issues", "pulls"]),
+    f.dependentOption("review", "Review request", ["pulls"], ["PR"]),
+  ], { required: true }), "resource")),
+];
+f.schema({ fields });
+```
+
+In Python use `dependent_option`, `depends_on` and `searchable`. In Rust use
+`dependent_option` with parent and alias slices and chain `.depends_on("resource").searchable()`.
+Declare `dependent-choices` in this kind's protocol 0.3.0 `requires`; verify the
+packer and fleet support it. Search alone needs no additional permission.
+Search filters locally by parent, then matches words in labels, values and
+aliases. Keep `showIf` for action inputs. Leave writes unselected and require
+an action-specific confirmation. On a parent change, test that a shared choice
+survives and an invalid choice clears. Verify that direct saves reject bad
+pairs. Keep manual identifiers available without any network calls.
+
 ## Build the same form in each language
 
 These examples produce equivalent JSON. With a bound account the editor
