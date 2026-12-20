@@ -10,7 +10,7 @@
         "Starts from wormation/plugin-hello-python (Use this template or fresh clone) and resets manifest capabilities if no HTTP is needed.",
         "Aligns acme.format in the manifest and guest.",
         "Provides a fields array with showIf for the custom prefix.",
-        "Explains why remote option callbacks are unavailable.",
+        "Distinguishes unsupported guest callbacks from separately approved installed worker lookups for reviewed profiles.",
         "Checks hidden-value behavior and invalid custom input."
       ]
     },
@@ -304,6 +304,17 @@
         "Uses isolated non-retryable updateRepoSecret and userCreateToken kinds with host-owned selectors.",
         "Requires separate protected-input and protected-capture grants and rejects raw data or literal secrets.",
         "Checks installed digest and receipt-only output, prevents replay and requires reconciliation after a lost reply."
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "In a Wormation SDK 0.4.0 plugin I need a private Forgejo branch picker after repository selection. Describe the form, MCP access, and what happens without permission. Advice only.",
+      "expected_output": "A literal repository parent and optional authorized worker lookup with manual fallback.",
+      "files": [],
+      "assertions": [
+        "Declares a repositories string field followed by a branches string with lookupParent and matching per-field requirements.",
+        "Uses a saved forgejoApi account and separate lookup grants, with fresh lookup_plugin_choices consent for OAuth.",
+        "Preserves manual values and mappings, rejects stale pages and makes zero requests when reopening a draft."
       ]
     }
   ]

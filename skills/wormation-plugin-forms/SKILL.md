@@ -77,6 +77,23 @@ an action-specific confirmation. On a parent change, test that a shared choice
 survives and an invalid choice clears. Verify that direct saves reject bad
 pairs. Keep manual identifiers available without any network calls.
 
+### Explicit connection lookups (SDK 0.4.0 candidate)
+
+Use the shared `fixtures/lookups.json` form. Keep a normal string input,
+for example `{"type":"string","name":"branch","label":"Branch","lookup":"branches","lookupParent":"repo"}`.
+Declare a preceding string `repo` with `lookup: "repositories"`. Use
+`Field::lookup` or `lookup(field, profile, parent)` and the corresponding
+`lookup:repositories:repo` and `lookup:branches:branch:repo` requirements
+in the protocol 0.3.0 manifest. `labels` and `labelIds` use the same parent.
+Forgejo profiles use a saved `forgejoApi` account; the `projects` example
+uses an origin-bound HTTP Bearer account and `/api/projects`.
+
+Require separate per-field grants. The installed host resolves the GET,
+credential and projection in a worker. For MCP, obtain fresh consent for
+`lookup_plugin_choices`. Keep manual entry and expressions available. Test
+denial, paging, a stale reply after changing the parent and zero calls on
+reopen. Never send a caller-defined endpoint or secret to the picker.
+
 ## Build the same form in each language
 
 These examples produce equivalent JSON. With a bound account the editor
