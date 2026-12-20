@@ -121,6 +121,13 @@ grant access: test the destination, credential and each `binary-download`,
 `binary-upload` or `approval` grant for the installed qualified kind. Verify
 revocation with a queued run. Keep compatible workers for pinned runs.
 
+On plan 315 hosts, schema `"uploadFormats":["form-data","raw"]` requires
+`requires = ["binary-upload", "binary-upload-form-data", "binary-upload-raw"]`
+for a transfer-only kind, with `automatic_retry = false` and no batch.
+Remove unused formats from both lists. Verify that a mismatch fails packing.
+Upgrade the verifier, server and workers first. Approve each operation on
+the installed kind; a development link cannot exercise transfers.
+
 ## Build a tenant package
 
 If source changed, run the project's build and tests first. The standalone

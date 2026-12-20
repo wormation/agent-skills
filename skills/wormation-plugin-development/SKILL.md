@@ -122,6 +122,14 @@ and its `binary.id`. Keep transfers outside batch mode. Use an isolated
 `{"$approval":"reject"}` as button IDs. The host owns decisions and callbacks.
 Uploads and notifications require `automatic_retry = false`.
 
+For plan 315 hosts use POST with no body or framing headers. Pass the original
+`main` source, `binary.id` and JSON metadata to `upload`. For a named file
+use `{"format":"form-data","field":"attachment","filename":"Résumé.txt","mediaType":"text/plain"}`;
+for bytes alone use `{"format":"raw","mediaType":"application/octet-stream"}`.
+Declare only used formats in schema `uploadFormats` and match the per-kind
+manifest. Preserve untagged Drive metadata. Limit files to 5,000,000 bytes,
+replies to 64 KiB and calls to 16. Check the service after an unknown write.
+
 ## Adopt reusable fields and credentials
 
 **Put the credential picker before all configuration fields.** In a new
