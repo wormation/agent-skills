@@ -51,7 +51,7 @@ Use `description` for persistent help and `placeholder` for an example.
 migrating a selector that accepts expressions, preserve its original flags
 with `select`. Keep stored option values stable even when labels change.
 
-### Local operation search (SDK 0.4.0 candidate)
+### Local operation search (SDK 0.4.0, Wormation 0.53+)
 
 For large forms, filter a single literal Operation by the preceding literal
 Resource. For example, with the JavaScript forms module `f`:
@@ -77,7 +77,7 @@ an action-specific confirmation. On a parent change, test that a shared choice
 survives and an invalid choice clears. Verify that direct saves reject bad
 pairs. Keep manual identifiers available without any network calls.
 
-### Explicit connection lookups (SDK 0.4.0 candidate)
+### Explicit connection lookups (SDK 0.4.0, Wormation 0.53+)
 
 Use the shared `fixtures/lookups.json` form. Keep a normal string input,
 for example `{"type":"string","name":"branch","label":"Branch","lookup":"branches","lookupParent":"repo"}`.

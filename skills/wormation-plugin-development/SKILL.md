@@ -50,21 +50,21 @@ SDK 0.2.0. Check the existing guest imports, build flags and manifest first.
 Preserve the world on an SDK upgrade and the SDK pin on unrelated edits.
 Honor an explicitly requested older SDK; use hand-written fields before 0.3.0.
 
-For new guests and requested upgrades to [SDK 0.3.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.3.0),
+For new guests and requested upgrades to [SDK 0.4.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.4.0),
 use the exact pin for your language. The following commands target the default world:
 
-- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.3.0 --features guest,forms`.
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.4.0 --features guest,forms`.
   `forms` is optional. For an existing `guest-v3` dependency keep `guest-v3`
   and add `forms` to its feature list. Keep `serde_json` as a direct
   dependency when using `json!`.
   For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
   Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
-- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.3.0`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.4.0`.
   Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
   and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
   `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin --disable all`
   to jco with `wit` set to `witPath`.
-- **Python (PyPI):** `uv add wormation-plugin-sdk==0.3.0` updates `pyproject.toml`
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.4.0` updates `pyproject.toml`
   and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
   In the build script, `import wormation_plugin_sdk as sdk` and pass
   `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
@@ -72,7 +72,7 @@ use the exact pin for your language. The following commands target the default w
   path. Include `--stub-wasi`. Keep `stubs/` on the editor path only.
 
 Use the installed WIT and bindings together. Compare `node.wit` with the
-matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.3.0/release.json):
+matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.4.0/release.json):
 `sha256` for `wit/`, `extensions["wit-v3"].sha256` for `wit-v3/`.
 An upgrade from 0.2.0 needs no change to a matching `sdk-wit.sha256`
 or `clock-wit.sha256`. Rebuild from the lockfile, run `python3 check.py`
@@ -122,7 +122,7 @@ and its `binary.id`. Keep transfers outside batch mode. Use an isolated
 `{"$approval":"reject"}` as button IDs. The host owns decisions and callbacks.
 Uploads and notifications require `automatic_retry = false`.
 
-For plan 315 hosts use POST with no body or framing headers. Pass the original
+On Wormation 0.53+ use POST with no body or framing headers. Pass the original
 `main` source, `binary.id` and JSON metadata to `upload`. For a named file
 use `{"format":"form-data","field":"attachment","filename":"Résumé.txt","mediaType":"text/plain"}`;
 for bytes alone use `{"format":"raw","mediaType":"application/octet-stream"}`.
@@ -197,7 +197,7 @@ only. For `updateRepoSecret`, PUT `{}` with no headers; the worker injects
 `data`. Capture returns only `id` and `captured`. Never add a raw response
 or ordinary fetch fallback. Request a reviewed host profile for other routes.
 
-On a plan 314 host, use a `protectedHttp` array for scoped Forgejo actions
+On Wormation 0.53+, use a `protectedHttp` array for scoped Forgejo actions
 with matching effects, output and credential types. Use the host-supplied
 `action`. A `protected-read` guest receives a completion marker; the worker
 emits the approved records. For `protected-forgejo-sign` send the reviewed

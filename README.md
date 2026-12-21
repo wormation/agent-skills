@@ -130,10 +130,11 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.3.0
+## Use SDK 0.4.0
 
-[SDK 0.3.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.3.0) adds
-reusable form fields, schema validation and credential presets. **Upgrading
+[SDK 0.4.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.4.0) adds
+searchable and dependent choices and optional worker lookups. Use Wormation
+0.53.0 or later for these features, protected HTTP and new upload formats. **Upgrading
 the SDK leaves the plugin protocol unchanged.** Both WIT contracts match
 SDK 0.2.0. You can adopt one field at a time alongside existing JSON and TOML.
 
@@ -142,9 +143,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.3.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.3.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.3.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.4.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.4.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.4.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

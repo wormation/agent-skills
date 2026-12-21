@@ -12,7 +12,7 @@ administration are outside this skill. Diagnose runtime issues from supplied
 errors, versions and configuration. Use the user's `wormation-server` binary
 or `WORMATION_SERVER` absolute path. Local CLI checks need no database.
 
-## Check an SDK 0.3.0 upgrade
+## Check an SDK 0.4.0 upgrade
 
 The SDK version, WIT protocol, plugin manifest version and host version are
 independent. SDK 0.3.0 adds forms and build-time credential presets to both
@@ -21,7 +21,8 @@ adopting helpers.
 
 1. Check the exact SDK version in `Cargo.lock`, `package-lock.json` or
    `uv.lock`. Use the installed package's WIT. Compare its `node.wit` digest
-   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.3.0/release.json).
+   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.4.0/release.json)
+   for that version. For other SDK versions, select the matching release.
 2. Rebuild and run `wasm-tools component wit plugin.wasm`. Match the **export**
    to the manifest before packing:
 
@@ -121,7 +122,7 @@ grant access: test the destination, credential and each `binary-download`,
 `binary-upload` or `approval` grant for the installed qualified kind. Verify
 revocation with a queued run. Keep compatible workers for pinned runs.
 
-On plan 315 hosts, schema `"uploadFormats":["form-data","raw"]` requires
+On Wormation 0.53+, schema `"uploadFormats":["form-data","raw"]` requires
 `requires = ["binary-upload", "binary-upload-form-data", "binary-upload-raw"]`
 for a transfer-only kind, with `automatic_retry = false` and no batch.
 Remove unused formats from both lists. Verify that a mismatch fails packing.
@@ -130,14 +131,14 @@ the installed kind; a development link cannot exercise transfers.
 
 ## Verify protected HTTP
 
-Use a host supporting plan 316. Match `http_credential = true`, `http`,
+Use Wormation 0.53 or later. Match `http_credential = true`, `http`,
 `required-http-credential` and the exact `protected-input`,
 `protected-capture` or `protected-consume` requirements of each isolated
 profile. Check rejection with one requirement removed. Install the exact
 digest, grant each operation separately and test with distinct canaries.
 Verify zero sends on unauthorized targets, sealed capture and authorized
 consumption. A lost acknowledgement must block replay until reconciliation.
-For plan 314 scoped arrays require `protected-forgejo-v2` plus each
+For scoped Forgejo arrays require `protected-forgejo-v2` plus each
 applicable grant. Test `protected-read` with empty and duplicate results
 and `protected-forgejo-sign` with two approved hosts, a dedicated actor,
 an independent signature verifier and a mixed fleet denial.
