@@ -1,0 +1,41 @@
+# SDK and protocol upgrades
+
+Verify that an upgraded build still matches its manifest and saved nodes.
+Applies to SDK 0.5.0, the current release.
+
+## Compare contract, component and manifest
+
+SDK, WIT protocol, plugin and host versions are independent. Both WIT contracts
+match SDK 0.2.0, so an SDK upgrade alone keeps the world.
+
+1. Check the exact SDK version in `Cargo.lock`, `package-lock.json` or
+   `uv.lock`. Use the installed package's WIT. Compare its `node.wit` digest
+   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.5.0/release.json)
+   for that version. For other SDK versions, select the matching release.
+2. Rebuild and run `wasm-tools component wit plugin.wasm`. Match the **export**
+   to the manifest before packing:
+
+   | Export | World and Rust features with forms | WIT digest key | Manifest |
+   |---|---|---|---|
+   | `wormation:node/node@0.2.0` | `plugin`, `guest,forms` | `sha256` | Omit `protocol` and `execution` (Wormation 0.26+) |
+   | `wormation:node/node@0.3.0` | `plugin-v3`, `guest-v3,forms` | `extensions["wit-v3"].sha256` | `protocol = "0.3.0"` and one matching execution table per kind (0.28+ with protocol enabled) |
+
+3. If the export changed unexpectedly, check the guest imports, Rust features
+   or the world passed to jco/componentize-py. Restore the intended build
+   and recheck the export. Changing the manifest alone cannot change the WASM.
+4. Compare old and new parsed `config-schema` objects. Preserve field order,
+   defaults, selector values, expression flags and visibility. Run the SDK
+   `schema` check on the whole object, including the 32 KiB UTF-8 limit.
+   For large catalogues run this in a native test before packing.
+
+A template can pin `wit/node.wit` in `sdk-wit.sha256` and `wit-v3/node.wit`
+separately in `clock-wit.sha256`. Check the file the build actually reads.
+
+## Move to protocol 0.3.0
+
+Switch only for a feature that needs it. Change the guest bindings, world flag,
+`protocol` and execution tables together. Upgrade the packer, CI verifier, server
+and all workers; an operator then activates the protocol. Release a new package
+version and keep the previous one enabled for pinned flows.
+
+[SDK reference](https://docs.wormation.com/wormation/latest/development/sdk.html)

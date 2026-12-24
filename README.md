@@ -2,7 +2,8 @@
 
 Give your coding agent the instructions to build, test and package custom
 Wormation nodes. Each [Agent Skill](https://agentskills.io/) is a standalone
-directory. Install one or all three in your plugin project.
+directory with a short workflow and reference files that your agent opens only
+when a task needs them. Install one or all three in your plugin project.
 
 [Wormation docs](https://docs.wormation.com/) · [Plugin guide](https://docs.wormation.com/wormation/latest/plugins.html) · Hello World templates: [Rust](https://github.com/wormation/plugin-hello-rust), [JavaScript](https://github.com/wormation/plugin-hello-javascript), [Python](https://github.com/wormation/plugin-hello-python)
 
@@ -53,7 +54,7 @@ new agent session and try one of the prompts below.
 
 | Skill | Example request |
 |---|---|
-| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.3.0 and keep it working on Wormation 0.27. |
+| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.5.0 and keep it working on Wormation 0.27. |
 | [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Build a List/Create form in Python with list-only paging, a create-only payload and a saved shop connection. |
 | [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Verify the generated credential bindings, pack a provider and its consumer, and check the compiled protocol. |
 
@@ -86,9 +87,12 @@ is a separate operator task. See the [installation reference](https://docs.worma
   and verify the saved node before publishing.
 - **Local development:** A trusted development server built with
   `plugin-dev-links` and `WORMATION_PLUGIN_DEV_LINKS=true` supports **Plugins →
-  Development → Linked directories**. Links automatically approve manifest
-  capabilities and follow the worker's private-network policy. Rebuild with
-  `sh build.sh` to refresh the linked node. Release builds reject links.
+  Development → Linked directories**. Protocol 0.3.0 projects show their access
+  for review before linking and again when it changes. File transfers, approvals,
+  message replies, lookups, protected requests and shared providers need an
+  installed package. Private addresses follow the tenant network allowlist.
+  Rebuild with `sh build.sh` to refresh the linked node. Release builds do not
+  support links.
 
 ## `npx skills` installation options
 
@@ -115,13 +119,16 @@ npx skills list
 npx skills update --project --source wormation/agent-skills
 ```
 
-Prefer a manual install? Copy the desired directories from [skills/](skills/)
-into `.agents/skills/` for Codex or OpenCode, or `.claude/skills/` for Claude Code.
+Prefer a manual install? Copy the complete skill directories from [skills/](skills/),
+including `references/`, `scripts/` and `assets/`, into `.agents/skills/` for Codex or OpenCode, or `.claude/skills/` for Claude Code.
 
 ## What you need
 
 The skills are instructions, not runtime plugins. No Wormation source checkout
-is required. Start from one of the GitHub Template repositories
+is required. For an API integration the development skill creates a tested starter
+in Rust, JavaScript or Python and runs it against scripted API replies with
+`plugin_lab.py`, which needs [uv](https://docs.astral.sh/uv/). For offline
+transforms start from one of the GitHub Template repositories
 ([plugin-hello-rust](https://github.com/wormation/plugin-hello-rust),
 [plugin-hello-javascript](https://github.com/wormation/plugin-hello-javascript) or
 [plugin-hello-python](https://github.com/wormation/plugin-hello-python)).
@@ -130,10 +137,11 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.4.0
+## Use SDK 0.5.0
 
-[SDK 0.4.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.4.0) adds
-searchable and dependent choices and optional worker lookups. Use Wormation
+[SDK 0.5.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.5.0) adds a
+Rust helper for callback triggers, which need the Wormation release after 0.60.0.
+SDK 0.4.0 added searchable and dependent choices and optional worker lookups. Use Wormation
 0.53.0 or later for these features, protected HTTP and new upload formats. **Upgrading
 the SDK leaves the plugin protocol unchanged.** Both WIT contracts match
 SDK 0.2.0. You can adopt one field at a time alongside existing JSON and TOML.
@@ -143,9 +151,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.4.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.4.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.4.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.5.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.5.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.5.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 
@@ -155,7 +163,7 @@ For an existing plugin, keep its guest bindings and WIT world:
 | `plugin-v3` (opt-in) | `wormation:node/node@0.3.0` | `protocol = "0.3.0"` and matching execution policy per kind | 0.28+ with the protocol enabled |
 
 Use `guest-v3,forms` for Rust plugins already on `plugin-v3`. Both worlds
-use the same [form builders](skills/wormation-plugin-forms/SKILL.md#build-the-same-form-in-each-language).
+use the same [form builders](skills/wormation-plugin-forms/references/examples.md).
 Generate `connection` or `provider` fragments in the build script. Rebuild,
 check `wasm-tools component wit plugin.wasm`, and run `plugin pack` against
 the complete manifest. Tenant approval and credential testing are separate
@@ -163,11 +171,15 @@ steps. Keep previously installed versions available to pinned flows.
 
 ## Contributing
 
-Keep each skill useful on its own. Check command syntax against the target
+Keep each skill useful on its own: never link from one skill to another. Put
+the workflow and safety rules in `SKILL.md`, and details in `references/` with the
+condition for reading them. `requirements.md` is stored twice; edit one copy and
+copy it to the other skill. Check command syntax against the target
 host and run the [sample prompts](evals/evals.json) with and without the skills.
-Validate the directory layout and frontmatter with the reference CLI:
+Validate links, limits, directory layout and frontmatter:
 
 ```sh
+python3 scripts/check.py
 for skill in skills/*; do
   uvx --from skills-ref==0.1.1 agentskills validate "$skill" || exit 1
 done

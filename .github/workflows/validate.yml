@@ -11,7 +11,7 @@ jobs:
           persist-credentials: false
       - run: python -m pip install skills-ref==0.1.1
       - run: |
-          python -m json.tool evals/evals.json > /dev/null
+          python scripts/check.py
           for skill in skills/*; do
             agentskills validate "$skill"
           done
@@ -19,3 +19,30 @@ jobs:
         run: |
           npx --yes @anthropic-ai/claude-code@2.1.346 plugin validate --strict .claude-plugin/marketplace.json
           npx --yes @anthropic-ai/claude-code@2.1.346 plugin validate --strict .claude-plugin/plugin.json
+  starters:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [rust, javascript, python]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-node@v5
+        if: matrix.language == 'javascript'
+        with:
+          node-version: 24
+      - if: matrix.language == 'rust'
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install --locked wasm-tools
+      - name: Create, build and test the starter
+        run: |
+          uv run skills/wormation-plugin-development/scripts/plugin_lab.py new "$RUNNER_TEMP/plugin" \
+            --language ${{ matrix.language }} --id acme-shop --kind acme.orders --host api.acme.com
+          cd "$RUNNER_TEMP/plugin"
+          sh build.sh
+          uv run plugin_lab.py manifest
+          uv run plugin_lab.py test cases.py

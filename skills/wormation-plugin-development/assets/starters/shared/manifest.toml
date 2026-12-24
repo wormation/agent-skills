@@ -1,0 +1,14 @@
+# Keep the package ID stable. Give each release its own version.
+id = "acme-records"
+version = "1.0.0"
+kinds = ["acme.records"]
+protocol = "0.3.0"
+
+# Exact HTTPS hosts. Use http_credential = true if the API needs an account.
+hosts = ["api.acme.example"]
+http_credential = false
+
+# Written by `plugin_lab.py manifest --write` from the component.
+[execution."acme.records"]
+automatic_retry = true
+requires = ["batch", "expressions", "http"]

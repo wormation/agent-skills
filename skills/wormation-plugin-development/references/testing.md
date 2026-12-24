@@ -1,0 +1,90 @@
+# Test API nodes and check limits
+
+`plugin test` has no network access. `plugin_lab.py` runs the compiled component
+with scripted API replies and the limits of a Wormation 0.60.0 host. It needs `uv`.
+
+## Commands
+
+Projects made with `new` contain a copy. Their `check.py` also packs the plugin and
+runs it with `config.json`, so keep every required setting in that file. For others, use the skill's `scripts/` path.
+
+```sh
+uv run plugin_lab.py manifest --write   # set kinds, protocol and requires from the component
+uv run plugin_lab.py test cases.py      # run the scripted cases
+uv run plugin_lab.py test cases.py --only "missing id"
+uv run plugin_lab.py inspect            # show the descriptors and form schema
+```
+
+`manifest --write` keeps every other setting. Run it after each descriptor change.
+
+## Write cases
+
+A `.py` file sets `cases`; a `.json` file holds the same list:
+
+```python
+cases = [{
+    "name": "second write fails",
+    "items": [{"n": 1}, {"n": 2}],
+    "config": {"payload": {"n": "{{ $json.n }}"}},
+    "credential": {"origin": "https://api.acme.example"},
+    "http": [
+        {"method": "POST", "url": "https://api.acme.example/v1/orders",
+         "expect_json": {"n": 1}, "status": 201, "json": {"id": 1}},
+        {"method": "POST", "expect_json": {"n": 2}, "status": 422},
+    ],
+    "expect": {"error": {"type": "execution", "contains": "422"}, "requests": 2},
+}]
+```
+
+| Key | Meaning |
+|---|---|
+| `items` or `inputs` | Items for `main`, or items by port |
+| `kind` | Needed if the component has several kinds |
+| `http` | Replies in order. Every one must be requested. `method`, `url`, `expect_json` and `expect_headers` are checked if present |
+| Reply | `status` (200), `headers`, `json` or `body`, or `error` for a lost request; `repeat` |
+| `credential` | Simulates a saved account: `origin`, optional `header`, and `connection` for exposed fields |
+| `continue_on_item_errors` | The user chose to continue on item errors |
+| `rendered` | `{"field": [value per item]}` for expressions other than `$json` paths and `$itemIndex` |
+| `now_ms` | Fixed time for `clock` |
+| `expect` | `items` or `output` by port, `origins`, `item_errors`, `error`, `requests`, `suspend` |
+
+Cover these for every API node: a normal reply, two items, 16 or more items, a
+failed second item (in both error modes with protocol 0.3.0), missing input, and an invalid setting that
+sends nothing. For writes add a lost reply: exactly one request.
+
+## Stay within the limits
+
+| Limit per execution | Value |
+|---|---|
+| HTTP requests, default protocol or 0.3.0 without `batch` | **16** |
+| HTTP requests with `batch` | One per item plus one, at most 1,024 |
+| HTTP requests with paged reads | 10 or 100 per item, at most 1,024 |
+| Time, all windows together | 30 seconds |
+| Memory and total output | 128 MiB and 32 MiB |
+| Compute (fuel) | 1 billion units |
+| Compute for `descriptors` | 10 million units |
+
+So a default-protocol node that sends one request per item **fails at item 17**.
+Use `batch`, or reject larger inputs before the first request.
+
+Fuel is what large reads use up first. Each case prints its share. Measured
+with 1.8 KB records and a simple transform:
+
+| Language | Records per execution | Main cost |
+|---|---|---|
+| Rust | 8,000 at 53% fuel | — |
+| Python | About 4,500 | Parsing and encoding JSON |
+| JavaScript | Between 100 and 200 | Every byte returned to the host: 375 KB in total |
+
+Choose Rust for lists and bulk reads. In JavaScript return few fields. In Python
+call `gc.disable()` at module scope: a collection crashes the node, which
+otherwise happens between 250 and 500 such records. Add a case with the largest
+expected reply and keep it below 70% fuel.
+
+## Know what stays open
+
+`plugin test` cannot run a kind that requires a credential; the lab can.
+
+The lab does not cover grants, the credential picker, the editor form, redaction,
+real TLS, the time limit, file transfers, approvals, or protected requests. Test
+those in a test tenant and report them as open.

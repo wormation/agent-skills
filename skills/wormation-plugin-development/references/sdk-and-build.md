@@ -1,0 +1,95 @@
+# SDK setup and builds
+
+Pins, imports and build flags per language. Applies to SDK 0.5.0, the current
+release. Feature minimums are named where they are lower.
+
+## Choose the version
+
+SDK, protocol, plugin and host versions are independent. **Upgrading the SDK
+alone keeps the current protocol**: both WIT worlds are unchanged since
+SDK 0.2.0. Forms need SDK 0.3.0; searchable, dependent and remote choices
+need 0.4.0. SDK 0.5.0 adds the Rust `forms::CallbackTrigger` helper and nothing for
+JavaScript or Python. Check the existing guest imports, build flags and manifest first.
+Preserve the world on an SDK upgrade and the SDK pin on unrelated edits. Honor
+an explicitly requested older SDK; use hand-written fields before 0.3.0.
+
+## Pin and import
+
+These commands target the default world:
+
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.5.0 --features guest,forms`.
+  `forms` is optional. For an existing `guest-v3` dependency keep `guest-v3`
+  and add `forms` to its feature list. Keep `serde_json` as a direct
+  dependency when using `json!`.
+  For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
+  Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.5.0`.
+  Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
+  and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
+  `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin --disable all`
+  to jco with `wit` set to `witPath`.
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.5.0` updates `pyproject.toml`
+  and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
+  In the build script, `import wormation_plugin_sdk as sdk` and pass
+  `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
+  `Path(sdk.__file__).parent.parent` as an extra `componentize -p` search
+  path. Include `--stub-wasi`. Keep `stubs/` on the editor path only.
+
+| | `plugin` (default) | `plugin-v3` |
+|---|---|---|
+| Rust feature | `guest` | `guest-v3` |
+| Rust import and export | `guest`, `guest::export!` | `guest_v3`, `guest_v3::export_v3!` |
+| JavaScript import | `@wormation/plugin-sdk` | `@wormation/plugin-sdk/v3` |
+| JavaScript WIT path | `witPath` | `witV3Path` |
+| Python import | `wormation_plugin_sdk.guest` | `wormation_plugin_sdk.v3.guest` |
+| Python WIT path | `wit_path()` | `wit_v3_path()` |
+| World flag | `plugin` | `plugin-v3` |
+
+When moving a template to `plugin-v3`, also replace the hash in `sdk-wit.sha256`
+with `extensions["wit-v3"].sha256` from the SDK's release manifest.
+
+Name the guest feature, the WIT path helper and the world for each language in
+upgrade instructions, also for older releases: `guest` for Rust, `witPath` from
+`@wormation/plugin-sdk/build` for JavaScript, and `wit_path()` plus the installed
+package's parent directory for Python.
+
+## Use the forms module
+
+The same module works with either world:
+
+| Language | Node descriptor | Build-time manifest helpers |
+|---|---|---|
+| Rust | `use wormation_plugin_sdk::forms::{self, Field, schema};` then `.render()` each field | `forms::connection(&spec)?`, `forms::provider(&spec)?`; a native build script can enable `forms` alone in `[build-dependencies]` |
+| JavaScript | `import * as f from "@wormation/plugin-sdk/forms"` | `f.connection(spec)`, `f.provider(spec)` |
+| Python | `from wormation_plugin_sdk import forms as f` | `f.connection(spec)`, `f.provider(spec)` |
+
+Serialize static schemas once at module scope in JavaScript and Python.
+Validate large Rust catalogues in a native test to conserve WASM fuel.
+
+## Build
+
+- **Rust:** build the cdylib for `wasm32-unknown-unknown`, then run
+  `wasm-tools component new <cdylib>.wasm -o plugin.wasm`.
+- **JavaScript:** bundle with esbuild, then `jco componentize ... --disable all`.
+- **Python:** `componentize-py ... --stub-wasi`. The stub removes system
+  randomness. Never generate secrets in the guest. It also stubs the clock that
+  garbage collection reads, so call `gc.disable()` at module scope or large inputs
+  crash the node.
+
+The template `build.sh` scripts supply these flags. The host links no WASI
+services, so a guest that imports WASI fails to load.
+
+## Check the contract
+
+Use the installed WIT and bindings together. Compare `node.wit` with the
+matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.5.0/release.json):
+`sha256` for `wit/`, `extensions["wit-v3"].sha256` for `wit-v3/`.
+An upgrade from 0.2.0 or later needs no change to a matching `sdk-wit.sha256`
+or `clock-wit.sha256`. Rebuild from the lockfile, run `python3 check.py`
+where provided and check `wasm-tools component wit plugin.wasm`.
+
+If linking fails, compare the export with the intended world: `node@0.2.0`
+for `plugin`, `node@0.3.0` for `plugin-v3`. Fix the import, feature or world
+flag. Editing the manifest cannot change the component.
+
+[SDK reference](https://docs.wormation.com/wormation/latest/development/sdk.html)

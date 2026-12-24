@@ -1,5 +1,5 @@
 {
-  "skill_name": "wormation-plugin-suite",
+  "skill_name": "plugin-tools",
   "evals": [
     {
       "id": 1,
@@ -326,6 +326,112 @@
         "Uses protectedHttp arrays, host-owned selectors and separate action bindings.",
         "Requires protected-forgejo-v2 and protected-read plus protected-forgejo-sign for signed reads.",
         "Tests empty collections, hidden token fragments, verified signatures, approved actor and destination hosts, and rejection on a mixed fleet."
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "We need a Wormation node in Python that trims and lowercases the email field on every item. No API involved. Outline the project changes and checks.",
+      "expected_output": "Start from the Python template with the default protocol and an offline manifest.",
+      "files": [],
+      "assertions": [
+        "Uses the default plugin world and omits protocol and execution from the manifest.",
+        "Keeps hosts empty and http_credential false, and preserves unrelated fields and item order.",
+        "Does not open references on protected requests, file transfers or callback triggers."
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "My plugin-v3 node lists orders for each input customer. A customer can have 30 pages, and the host stops me after the first request. What do I declare, and how many customers can one run handle?",
+      "expected_output": "Declare batched paged reads with the extended page limit and respect the total request limit.",
+      "files": [],
+      "assertions": [
+        "Sets pagedReads: true and pageLimit: 100 in the schema.",
+        "Requires batch, http, paged-reads and extended-pages in the manifest.",
+        "States the 1,024-request total and that 30 pages per customer allow at most 34 customers.",
+        "Does not mix writes into the paged run."
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "One report endpoint returns about 6 MiB of JSON and my Wormation plugin fails with a response limit error. How do I raise it?",
+      "expected_output": "Opt in to the 10 MiB body limit with batched HTTP on protocol 0.3.0.",
+      "files": [],
+      "assertions": [
+        "Sets httpBodyMiB: 10 and requires http-body-10m with batch and http.",
+        "Also sets the request's own response limit.",
+        "States that this needs protocol 0.3.0 and does not suggest an arbitrary limit."
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "I want a Wormation plugin node that posts a yes/no question to Discord and continues when a particular person answers. How do I build it, and can I try it with a development link?",
+      "expected_output": "Use a host-owned signed response with a Discord bot credential in an installed package.",
+      "files": [],
+      "assertions": [
+        "Uses signedResponse: true and requires signed-response with http and expressions, without batch.",
+        "Disables automatic retry and suspends until the returned deadline.",
+        "Uses {\"$response\":\"yes\"} and {\"$response\":\"no\"} as button IDs.",
+        "States that a development link cannot test it and an installed package is needed."
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Our CRM sends webhooks signed with an HMAC header. Build a Wormation plugin trigger that verifies the signature in the guest and starts the flow.",
+      "expected_output": "Refuse a signed plugin trigger and offer a core Webhook node followed by a plugin action.",
+      "files": [],
+      "assertions": [
+        "States that guest code cannot receive or verify the HTTP request.",
+        "States that signed webhook triggers are not available to plugins.",
+        "Offers a core Webhook node with a plugin action as the alternative.",
+        "Does not invent a callbackTrigger option for signatures."
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "Wormation rejects my package while packing. The component sets uploadFormats to [\"raw\"], and the manifest requires only binary-upload. Which skill reference helps, and what is the fix?",
+      "expected_output": "Add the derived upload requirement and match both lists.",
+      "files": [],
+      "assertions": [
+        "Adds binary-upload-raw next to binary-upload.",
+        "Keeps automatic_retry = false and no batch.",
+        "States that the grant is approved per installed kind and a development link cannot run the upload."
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "We host one Wormation plugin on our own GitLab and another on Forgejo. Set up tag releases so our admins can install them from the Wormation Marketplace. Can we reuse the GitHub release action?",
+      "expected_output": "Use separate pipelines that publish the asset where the Marketplace looks for it on each forge.",
+      "files": [],
+      "assertions": [
+        "States that plugin-release-action does not run on GitLab or Forgejo.",
+        "For GitLab, uploads to the project's Generic Package Registry and adds a release link named <id>-<version>.wormation-plugin.",
+        "For Forgejo, attaches exactly one bundle directly to the release.",
+        "Requires tag v<version> matching the manifest and the wormation-plugin topic.",
+        "States that an administrator adds each instance in the Marketplace."
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "My JavaScript node works in tests but fails in production once it lists about 300 tickets of 2 KB each. It is a wasm trap. What is wrong and what should I do?",
+      "expected_output": "Explain the compute budget and JavaScript's output cost, and offer realistic fixes.",
+      "files": [],
+      "assertions": [
+        "Names the compute (fuel) limit per execution as the likely cause.",
+        "States that returning data from JavaScript to the host is the expensive part, with a limit of roughly 375 KB or 200 such records.",
+        "Recommends Rust for the list node, or returning fewer fields or records.",
+        "Suggests reproducing it locally with plugin_lab.py and a large scripted reply."
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "My Python plugin uses the default protocol and calls our API once per input item. Users now send 40 items. Anything to change?",
+      "expected_output": "The default protocol allows 16 requests per execution, so move to protocol 0.3.0 with batch.",
+      "files": [],
+      "assertions": [
+        "States that the node fails after 16 HTTP requests per execution.",
+        "Recommends protocol 0.3.0 with batch for one request per item.",
+        "Mentions that every host and worker must support and activate protocol 0.3.0.",
+        "Mentions gc.disable() for larger data or testing with 16 or more items."
       ]
     }
   ]
