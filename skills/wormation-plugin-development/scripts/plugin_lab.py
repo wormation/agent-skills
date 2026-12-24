@@ -9,7 +9,7 @@
   uv run plugin_lab.py manifest [--write]
   uv run plugin_lab.py test cases.json [--only NAME]
 
-The component runs unchanged with the limits of a Wormation 0.60.0 host: request
+The component runs unchanged with the limits of a Wormation 0.61.0 host: request
 budgets, batch windows, approved hosts, body sizes, fuel, output and origins.
 Nothing touches the network. Expressions support $json paths and $itemIndex; give other
 values per item in "rendered". Case format: references/testing.md
@@ -453,7 +453,7 @@ class Host:
                 self.mismatches.append(f"request {number}: body is {json.dumps(actual)}, expected {json.dumps(step['expect_json'])}")
 
     def download(self, *_):
-        self._stop("file transfers need an installed package in a test tenant")
+        self._stop("file transfers and approvals need a development link (Wormation 0.61+) or an installed package")
 
     upload = notify_approval = download
 

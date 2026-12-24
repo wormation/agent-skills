@@ -34,7 +34,8 @@ On Wormation 0.53+, schema `"uploadFormats":["form-data","raw"]` requires
 for a transfer-only kind, with `automatic_retry = false` and no batch.
 Remove unused formats from both lists. Verify that a mismatch fails packing.
 Upgrade the verifier, server and workers first. Approve each operation on
-the installed kind; a development link cannot exercise transfers.
+the installed kind. A development link (0.61+) runs transfers without approval,
+so it does not test the grants.
 
 ## Verify protected HTTP
 

@@ -163,7 +163,8 @@ protocol 0.3.0 consumers. Use one type per service and scope, a fixed origin and
 `routes` such as `[{ method = "GET", path = "/files/v1" }]`. The host owns PKCE,
 consent and refresh. Check that the scope and a route cover the exact method and
 path of each request, uploads included; changing either needs a new provider
-version and pin. Development links cannot use it.
+version and pin. Development links can use it from Wormation 0.61: keep `provider.toml`
+beside the manifest or link the provider first, then authorize a `dev` account.
 
 To also accept an existing HTTP credential at the same origin, set
 `httpAlternative: true` and require `http-alternative`. Leave `http_credential` off.

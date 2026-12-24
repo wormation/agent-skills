@@ -87,10 +87,11 @@ is a separate operator task. See the [installation reference](https://docs.worma
   and verify the saved node before publishing.
 - **Local development:** A trusted development server built with
   `plugin-dev-links` and `WORMATION_PLUGIN_DEV_LINKS=true` supports **Plugins →
-  Development → Linked directories**. Protocol 0.3.0 projects show their access
-  for review before linking and again when it changes. File transfers, approvals,
-  message replies, lookups, protected requests and shared providers need an
-  installed package. Private addresses follow the tenant network allowlist.
+  Development → Linked directories**. From Wormation 0.61, a linked project
+  can use every capability and receives the access its manifest declares without
+  a review, so link only projects you trust. Older releases reject file transfers,
+  approvals, message replies, lookups, protected requests and shared providers.
+  Private addresses follow the tenant network allowlist.
   Rebuild with `sh build.sh` to refresh the linked node. Release builds do not
   support links.
 
@@ -140,7 +141,7 @@ You only need a running installation to test tenant upload, the editor and worke
 ## Use SDK 0.5.0
 
 [SDK 0.5.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.5.0) adds a
-Rust helper for callback triggers, which need the Wormation release after 0.60.0.
+Rust helper for callback triggers, which need Wormation 0.61.0 or later.
 SDK 0.4.0 added searchable and dependent choices and optional worker lookups. Use Wormation
 0.53.0 or later for these features, protected HTTP and new upload formats. **Upgrading
 the SDK leaves the plugin protocol unchanged.** Both WIT contracts match

@@ -1,7 +1,7 @@
 # Test API nodes and check limits
 
 `plugin test` has no network access. `plugin_lab.py` runs the compiled component
-with scripted API replies and the limits of a Wormation 0.60.0 host. It needs `uv`.
+with scripted API replies and the limits of a Wormation 0.61.0 host. It needs `uv`.
 
 ## Commands
 
@@ -87,4 +87,15 @@ expected reply and keep it below 70% fuel.
 
 The lab does not cover grants, the credential picker, the editor form, redaction,
 real TLS, the time limit, file transfers, approvals, or protected requests. Test
-those in a test tenant and report them as open.
+those in a test tenant and report them as open. From Wormation 0.61 a development
+link also runs transfers, approvals and protected requests, but not the grants.
+
+To link a project on a trusted development server with links enabled, build it, then
+use **Admin settings → Plugins → Development → Linked directories**, or run this with
+the server's environment:
+
+```sh
+wormation-server plugin link "$(pwd -P)" --tenant default
+```
+
+Rebuilding refreshes the node. See [development links](https://docs.wormation.com/wormation/latest/development/local-links.html).

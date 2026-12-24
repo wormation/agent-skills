@@ -1,12 +1,12 @@
 # File transfers
 
 Download and upload run-local files with protocol 0.3.0. The guest handles
-references, never file bytes. Transfers need an installed package: development
-links and `plugin test` cannot run them.
+references, never file bytes. Transfers need an installed package or, from
+Wormation 0.61, a development link. `plugin test` and `plugin_lab.py` cannot run them.
 
 ## Common rules
 
-- Use a separate kind without `batch`. Each operation needs its own grant.
+- Use a separate kind without `batch`. Each operation needs its own grant in an installed package.
 - The input or output item carries `binary: {"id": …, "size": …}`.
 - Keep the original `main` source port and index.
 

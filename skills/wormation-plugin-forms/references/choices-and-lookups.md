@@ -87,7 +87,8 @@ reopen. Never send a caller-defined endpoint or secret to the picker.
 | `projects` | None | `id` from `/api/projects` |
 
 Lookup kinds need `http` and `http_credential = true` and cannot use a
-plugin-defined credential binding. Other profiles are rejected. A development
-link cannot use lookups; test them with an installed package.
+plugin-defined credential binding. Other profiles are rejected. From
+Wormation 0.61 a development link can use lookups without grants. On older hosts
+test them with an installed package.
 
 [Lookup reference](https://docs.wormation.com/wormation/latest/marketplace/plugins.html#_look_up_a_value_with_a_saved_connection)

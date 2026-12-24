@@ -75,6 +75,9 @@ the manifest. Verify the canonical provider digest, not a hash of empty bytes.
 Authorization-code consumers require a standalone provider and exact scope
 and route bindings. Leave PKCE, consent and refresh to the host.
 
-Development links cannot use providers or their consumers. Test them in a tenant.
+On Wormation 0.61+ a development link can use a consumer: keep the pinned
+`provider.toml` beside its manifest, or link the provider's directory first.
+Linked and installed plugins never share accounts, so also test the packages in a
+tenant. Older hosts reject these links.
 
 [Shared providers](https://docs.wormation.com/wormation/latest/development/plugin-auth.html#shared-provider)

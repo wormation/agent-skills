@@ -1,7 +1,7 @@
 # Callback triggers
 
 Let a service start a flow through one callback address per application. Requires
-protocol 0.3.0 and the Wormation release after 0.60.0. Check host support first.
+protocol 0.3.0 and Wormation 0.61 or later. Check host support first.
 
 ## Check that it fits
 

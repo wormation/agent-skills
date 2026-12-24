@@ -38,7 +38,8 @@ supported versions.
 | Node missing from the palette | Wrong tenant, not enabled or stale editor | Activation, then reload |
 | Node in the wrong section | `category` in the descriptor | Service integrations belong in `Integrations` |
 | Credential picker missing | Kind is not bound, or grant missing | Pinned version, bindings and approvals |
-| Development link rejected | A requirement needs an installed package | The kind and capability named in the error |
+| Development link rejected | The host predates the capability, 0.61 for most of them, or the provider contract differs from the pin | Server version, then the capability or digest named in the error |
+| `Development build changed` | The project was rebuilt or unlinked during the run | Start a new run; check the service before repeating a write |
 
 ## Run
 

@@ -1,7 +1,10 @@
 # Protected fields, approvals and message replies
 
-Host-owned interactions for protocol 0.3.0. Each needs an installed package, a
-grant per kind and `automatic_retry = false`. Development links reject all of them.
+Host-owned interactions for protocol 0.3.0. Each needs
+`automatic_retry = false` and, in an installed package, a grant per kind. Wormation
+0.61+ also runs them from a development link without grants; older hosts reject the
+link. A rebuild stops runs that wait for an answer. A linked protected action still
+needs a target under **Protected HTTP bindings** below the linked directory.
 
 ## Send or receive a protected field
 
@@ -9,7 +12,7 @@ Requires Wormation 0.53 or later. Use this when a node must send a stored secret
 newly issued token. Without a matching reviewed profile, stop and request one.
 
 For a supported protected profile use the SDK `fixtures/v3/protected.*`
-example. Declare `protectedHttp` on an isolated, installed 0.3.0 HTTP kind
+example. Declare `protectedHttp` on an isolated 0.3.0 HTTP kind
 with `requiredHttpCredential: true`, `fields: []`, static main ports and no
 batch or automatic retry. Build the public request from the supplied target
 only. For `updateRepoSecret`, PUT `{}` with no headers; the worker injects
