@@ -57,7 +57,7 @@ Add `callbackTrigger` next to `fields`:
 ```
 
 In JavaScript and Python add the object to the form yourself. In Rust, SDK 0.5.0
-builds the same declaration. Call `integer_ids` after `account`:
+or later builds the same declaration. Call `integer_ids` after `account`:
 
 ```rust
 use wormation_plugin_sdk::forms::{CallbackTrigger, event_in, event_same, schema};

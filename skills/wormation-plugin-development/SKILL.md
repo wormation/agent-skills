@@ -21,7 +21,7 @@ guest code, read the starter in your language first: `assets/starters/`.
 | [testing.md](references/testing.md) | Testing any node that calls an API, or handling more than 16 items or large replies |
 | [sdk-and-build.md](references/sdk-and-build.md) | Upgrading any SDK version, setting up a build by hand, or fixing a build or link error |
 | [protocol-0.3.md](references/protocol-0.3.md) | The node needs per-item expressions, batches, item errors, time or retry control |
-| [requirements.md](references/requirements.md) | Writing or checking `requires` in a protocol 0.3.0 manifest |
+| [requirements.md](references/requirements.md) | Writing or checking `requires` in a protocol 0.3.0 manifest, including `choices:<field>` for service lookups |
 | [http-and-items.md](references/http-and-items.md) | Calling an API, paging, or bodies over 2 MiB |
 | [credentials.md](references/credentials.md) | The node needs an account, OAuth or a configurable destination |
 | [file-transfers.md](references/file-transfers.md) | Uploading or downloading files |
@@ -62,7 +62,7 @@ Get this green before changing anything. Then edit `src/lib.rs`, `guest.js` or
 [plugin-hello-python](https://github.com/wormation/plugin-hello-python). It
 includes CI and release workflows. Rename `id`, `kinds`, `display_name` and the
 Cargo package, replace the greeting checks in `check.py`, set your own Git remote
-and update the SDK to 0.5.0. Its `check.py`, `README.md`, `justfile` and assets
+and update the SDK to 0.6.0. Its `check.py`, `README.md`, `justfile` and assets
 describe the greeting demo; adapt or remove them. For an API call without protocol
 0.3.0, also copy `scripts/plugin_lab.py`, script its replies and reject more than
 16 requests before sending the first. Without repository access use the

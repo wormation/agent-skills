@@ -54,8 +54,8 @@ new agent session and try one of the prompts below.
 
 | Skill | Example request |
 |---|---|
-| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.5.0 and keep it working on Wormation 0.27. |
-| [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Build a List/Create form in Python with list-only paging, a create-only payload and a saved shop connection. |
+| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.6.0 and keep it working on Wormation 0.27. |
+| [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Let users look up an order by title with their shop connection and save its ID. |
 | [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Verify the generated credential bindings, pack a provider and its consumer, and check the compiled protocol. |
 
 **Choose credentials before configuring the node.** For a node with a
@@ -88,7 +88,7 @@ is a separate operator task. See the [installation reference](https://docs.worma
 - **Local development:** A trusted development server built with
   `plugin-dev-links` and `WORMATION_PLUGIN_DEV_LINKS=true` supports **Plugins →
   Development → Linked directories**. From Wormation 0.61, a linked project
-  can use every capability and receives the access its manifest declares without
+  can use every capability supported by that host and receives the access its manifest declares without
   a review, so link only projects you trust. Older releases reject file transfers,
   approvals, message replies, lookups, protected requests and shared providers.
   Private addresses follow the tenant network allowlist.
@@ -138,10 +138,17 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.5.0
+## Use SDK 0.6.0
 
-[SDK 0.5.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.5.0) adds a
-Rust helper for callback triggers, which need Wormation 0.61.0 or later.
+[SDK 0.6.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.6.0) adds
+[service-specific lookups](skills/wormation-plugin-forms/references/choices-and-lookups.md)
+in Rust, JavaScript and Python. Users can choose a record by name and save its ID.
+This feature requires protocol 0.3.0 and Wormation 0.62.0+ on the packer,
+CI verifier, server, editor and all workers. Installed plugins need separate
+approval for each `choices:<field>` route. Keep manual IDs available.
+For GitHub builds, see the [pinned v1.14.0 workflow](skills/wormation-plugin-packaging/references/publishing.md#github).
+
+SDK 0.5.0 added a Rust helper for callback triggers (Wormation 0.61.0+).
 SDK 0.4.0 added searchable and dependent choices and optional worker lookups. Use Wormation
 0.53.0 or later for these features, protected HTTP and new upload formats. **Upgrading
 the SDK leaves the plugin protocol unchanged.** Both WIT contracts match
@@ -152,9 +159,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.5.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.5.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.5.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.6.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.6.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.6.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 
@@ -181,6 +188,7 @@ Validate links, limits, directory layout and frontmatter:
 
 ```sh
 python3 scripts/check.py
+uv run scripts/test_lookups.py
 for skill in skills/*; do
   uvx --from skills-ref==0.1.1 agentskills validate "$skill" || exit 1
 done

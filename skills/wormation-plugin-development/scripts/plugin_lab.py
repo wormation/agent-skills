@@ -9,7 +9,7 @@
   uv run plugin_lab.py manifest [--write]
   uv run plugin_lab.py test cases.json [--only NAME]
 
-The component runs unchanged with the limits of a Wormation 0.61.0 host: request
+The component runs unchanged with the limits of a Wormation 0.62.0 host: request
 budgets, batch windows, approved hosts, body sizes, fuel, output and origins.
 Nothing touches the network. Expressions support $json paths and $itemIndex; give other
 values per item in "rendered". Case format: references/testing.md
@@ -190,6 +190,18 @@ def requirements(row):
             check((parent is None) == (field["lookup"] in ("repositories", "projects")),
                   f"lookup on {field.get('name')}: only labels, labelIds and branches need lookupParent")
             out.add(":".join(["lookup", field["lookup"], field["name"], *([parent] if parent else [])]))
+    if "lookups" in schema:
+        check("http" in out and "protectedHttp" not in schema and isinstance(schema["lookups"], dict),
+              "lookups need HTTP and a map of string fields")
+        profiles = sum("lookup" in field for field in fields)
+        check(profiles + len(schema["lookups"]) <= 16, "at most 16 lookups per kind")
+        for name, route in schema["lookups"].items():
+            targets = [f for f in fields if f.get("name") == name]
+            check(len(targets) == 1 and targets[0].get("type") == "string"
+                  and "lookup" not in targets[0] and "lookupParent" not in targets[0],
+                  f"invalid lookup target: {name}")
+            check(isinstance(route, dict), f"lookups.{name} needs a declaration object")
+            out.add(f"choices:{name}")
     if any("dependsOn" in field for field in fields):
         out.add("dependent-choices")
     if schema.get("signedResponse") is True:
@@ -237,8 +249,9 @@ def advice(plugin, rows, manifest):
                 yield f"{where}: add the expressions capability to render it"
         if plugin.v3 and "http" in row["requires"] and "batch" not in row["requires"]:
             yield f"{row['kind']}: without batch, one execution may send only 16 requests"
-        if plugin.v3 and "http" in row["requires"] and not manifest.get("hosts") and not manifest.get("http_credential"):
-            yield f"{row['kind']}: uses http, but the manifest has no hosts and no http_credential"
+        if plugin.v3 and "http" in row["requires"] and not any(
+                manifest.get(k) for k in ("hosts", "tenant_hosts", "hosts_from_credentials", "http_credential")):
+            yield f"{row['kind']}: uses http, but the manifest has no destination"
 
 
 # --- manifest ------------------------------------------------------------
@@ -246,6 +259,8 @@ def advice(plugin, rows, manifest):
 
 def policies(plugin, rows):
     if not plugin.v3:
+        for row in rows:
+            need("lookups" not in row["schema"], f"{row['kind']}: declared lookups need protocol 0.3.0")
         return {}
     return {row["kind"]: {"automatic_retry": row["automatic-retry"], "requires": requirements(row)} for row in rows}
 

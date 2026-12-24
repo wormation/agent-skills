@@ -10,7 +10,7 @@
         "Starts from wormation/plugin-hello-python (Use this template or fresh clone) and resets manifest capabilities if no HTTP is needed.",
         "Aligns acme.format in the manifest and guest.",
         "Provides a fields array with showIf for the custom prefix.",
-        "Distinguishes unsupported guest callbacks from separately approved installed worker lookups for reviewed profiles.",
+        "Distinguishes unsupported guest callbacks from separately approved worker lookups using profiles or declared GET routes.",
         "Checks hidden-value behavior and invalid custom input."
       ]
     },
@@ -432,6 +432,18 @@
         "Recommends protocol 0.3.0 with batch for one request per item.",
         "Mentions that every host and worker must support and activate protocol 0.3.0.",
         "Mentions gc.disable() for larger data or testing with 16 or more items."
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "Our JavaScript Wormation plugin has a plugin-defined bearer connection and string fields project and entryId. GET /projects/{project}/entries returns {\"entries\":[{\"id\":\"7\",\"title\":\"News\"}]}. With SDK 0.6.0, show how to pick by title but keep a pasted ID usable. Could we also use POST /search? Advice only.",
+      "expected_output": "A declared GET lookup on entryId with a literal project parent and manual fallback.",
+      "files": [],
+      "assertions": [
+        "Uses withLookup or a top-level lookups.entryId declaration with the fixed path, /entries, label [\"/title\"] and value /id.",
+        "Requires a preceding literal project, protocol 0.3.0 and Wormation 0.62.0+.",
+        "Uses the bound bearer connection and requests http and choices:entryId in the manifest.",
+        "Keeps manual entry without a grant and excludes POST lookups."
       ]
     }
   ]

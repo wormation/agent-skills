@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-forms
-description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement and field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings and questions about searchable, dependent or remote choices and new widgets.
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings, searchable or dependent choices, service lookups that save IDs and new widgets.
 license: MIT
 ---
 
@@ -58,10 +58,12 @@ connection when the user changes operation.
 
 ## Choose the fields
 
-SDK 0.5.0 is current. Its optional `forms` module builds and checks fields in
-Rust, JavaScript and Python for both guest worlds. Check the locked SDK first:
-helpers need 0.3.0, and searchable, dependent or remote choices need 0.4.0. Keep
-the existing guest world and protocol.
+SDK 0.6.0 is current. Check the lockfile first. The optional `forms` helpers
+work in both worlds since 0.3.0. Searchable and dependent choices and built-in
+lookup helpers arrived in 0.4.0. For a service-specific picker, SDK 0.6.0 adds
+`with_lookup` (`withLookup` in JavaScript). It checks a top-level `lookups`
+map. The worker needs protocol 0.3.0 and Wormation 0.62.0+. Preserve the
+existing guest world on an SDK-only upgrade.
 
 Use a select for a fixed set, `string` for one line, `text` for several, `code`
 for JSON, `number`, `boolean` and `keyValue` for ordered rows. Put persistent

@@ -1,7 +1,7 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.61.0. Older hosts reject unknown values.
+Wormation 0.62.0. Older hosts reject unknown values.
 
 The manifest must equal what the host derives from the component.
 `plugin_lab.py manifest --write` from `wormation-plugin-development` sets it, except
@@ -13,9 +13,9 @@ in the config schema and must appear in the manifest only.
   server and all workers.
 - **Grant**: an administrator approves it separately for each installed kind.
   Network access also needs an approved destination and account.
-- **Dev link**: usable in a linked project, without grants. `0.61+` needs that
-  release on the server and all workers. Older hosts reject the link; install the
-  package in a test tenant instead.
+- **Dev link**: usable without grants on the listed server and worker versions.
+  When only the link is unsupported, test an installed package on a host that
+  meets **Since**. A 0.61 host cannot load `choices:<field>` by either method.
 
 ## Capabilities
 
@@ -48,6 +48,7 @@ in the config schema and must appear in the manifest only.
 | `binary-upload-raw` | `uploadFormats` contains `raw` | `binary-upload` | 0.53 | Yes | 0.61+ |
 | `dependent-choices` | `dependsOn` on a select | — | 0.53 | No | Yes |
 | `lookup:<profile>:<field>[:<parent>]` | `lookup`, `lookupParent` on a string field | `http`, `http_credential = true`, no plugin-defined binding | 0.53 | Yes | 0.61+ |
+| `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth client credentials or native HTTP; no shared provider, secret URL, protected HTTP or second lookup on that field | 0.62 | Yes | 0.62+ |
 | `callback-trigger` | `callbackTrigger` | Nothing else: no inputs, one `main` output, no credential, `automatic_retry = false` | 0.61 | Yes | 0.61+ |
 
 ## Protected HTTP

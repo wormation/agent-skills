@@ -1,7 +1,8 @@
 # Field builders and schema rules
 
 Which builder or property to use and what the host accepts. Builders need
-SDK 0.3.0 or later; current is 0.5.0. Hand-written JSON works with every version.
+SDK 0.3.0 or later; current is 0.6.0. Hand-written JSON needs the same host
+support as the equivalent generated fields.
 
 ## Choose a builder
 
