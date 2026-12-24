@@ -263,7 +263,14 @@ sections that follow the built-in categories alphabetically.
 | `Utility` | General workflow helpers | Log a message, generate a UUID |
 
 The category controls placement only. Choosing `Triggers` does not make a
-guest a trigger. After rebuilding and activating the updated plugin, reload
+guest a trigger. An installed or linked protocol 0.3.0 node becomes one by declaring
+`callbackTrigger` in its form and `callback-trigger` as its only manifest
+requirement, for services that send events to one address per application. The
+host answers the callback and filters events; never claim that guest code
+handles the request. Check host support and the
+[declaration reference](https://docs.wormation.com/development/plugin-auth.html#callback-triggers).
+Polling, streaming and signed webhooks are not available to plugins.
+After rebuilding and activating the updated plugin, reload
 the editor and check each node in the unfiltered palette.
 
 ## Authenticate an API call
