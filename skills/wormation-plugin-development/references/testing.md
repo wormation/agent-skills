@@ -90,10 +90,15 @@ real TLS, the time limit, file transfers, approvals, or protected requests. Test
 those in a test tenant and report them as open. From Wormation 0.61 a development
 link also runs transfers, approvals and protected requests, but not the grants.
 
-For service lookups, `manifest` derives `choices:<field>` from `lookups`.
-Run the SDK's full schema check and `plugin pack` to validate the route.
-The lab never performs the worker GET. Use a 0.62.0+ test tenant to verify
-selection with a saved connection, denial after revocation and manual fallback.
+For service lookups, `manifest` derives one `choices:<key>` per `lookups`
+entry. Two keys targeting `sku` need two grants. Run the SDK's full schema
+check and `plugin pack` to validate the routes. The lab never performs the
+worker GET. On an installed package, test selection with a saved connection,
+denial after revocation and manual fallback (Wormation 0.62+).
+
+For scoped routes or bracketed parameters use Wormation 0.67+ throughout.
+Test page two, then change the connection, operation or store. Discard stale
+results and verify that granting one route leaves the other inaccessible.
 
 To link a project on a trusted development server with links enabled, build it, then
 use **Admin settings → Plugins → Development → Linked directories**, or run this with

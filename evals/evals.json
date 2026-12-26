@@ -445,6 +445,19 @@
         "Uses the bound bearer connection and requests http and choices:entryId in the manifest.",
         "Keeps manual entry without a grant and excludes POST lookups."
       ]
+    },
+    {
+      "id": 39,
+      "prompt": "With Wormation SDK 0.7.0 I need one editable SKU picker for product.get. The paas connection uses /rest/{store}/V1/products and inherits store_code, while saas uses /V1/products and forbids store overrides. Both return items with name and sku. Paging uses searchCriteria[currentPage] and searchCriteria[pageSize]. Show the form and explain which permissions to ship. Advice only.",
+      "expected_output": "Two scoped GET routes fill one string field, with literal bracketed paging and separate grants.",
+      "files": [],
+      "assertions": [
+        "Defines store and operation before sku, and uses distinct route keys targeting sku with the bound type IDs and a when selector for product.get.",
+        "Uses scope on both routes, inherit only on paas, and explains blank, slash and forbidden overrides.",
+        "Uses literal bracketed paging names and projects /items, label /name and value /sku.",
+        "Requires protocol 0.3.0, Wormation 0.67.0+ across build and runtime, http and a choices grant for each route key.",
+        "Keeps manual entry available and tests page two, stale results and revoking one grant independently."
+      ]
     }
   ]
 }

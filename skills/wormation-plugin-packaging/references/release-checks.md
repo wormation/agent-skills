@@ -39,19 +39,21 @@ so it does not test the grants.
 
 ## Verify service lookups
 
-For each string field in `lookups`, expect `http` in the guest and both
-`http` and `choices:<key>` in the kind's manifest. For scoped alternatives
-or bracketed query keys check that both CI jobs, the editor, the server and
-every worker use Wormation 0.67.0+. Remove one requirement
-in a disposable copy and confirm packing fails. Check the actual host pins
-for both CI build and independent verification. `plugin-release-action`
-v1.13.0 predates declared lookups. Use [v1.14.0](https://github.com/wormation/plugin-release-action/releases/tag/v1.14.0)
-or a reviewed successor with Wormation 0.62.0+ for both jobs. Check the server,
-editor and every worker too.
+Expect `http` in the guest and `http` plus one `choices:<key>` per `lookups`
+entry in the kind's manifest. For two keys targeting `sku`, verify both
+grants. Remove one requirement in a disposable copy and confirm packing fails.
+
+Check the local packer, CI build and independent verifier, editor, server and
+every worker. Plain field-keyed routes need Wormation 0.62.0+. Scoped routes
+or bracketed parameter names require 0.67.0+, even for a single route. On
+GitHub pin both jobs to the reviewed [plugin-release-action v1.16.0 commit](https://github.com/wormation/plugin-release-action/commit/435994cffb76a0b301b69980d0a38d330279679f)
+or verify that a successor meets the same minimum.
 
 Have the operator review the route, projection and selected account for each
 installed version. Withhold one grant, approve it and then revoke it. Check
 manual entry throughout, one GET per explicit lookup and only the ID saved.
+Switch connection, operation and store; verify the approved route cannot
+authorize another route and stale results cannot cross scopes.
 A development link trusts its manifest and cannot verify installed grants.
 
 ## Verify protected HTTP

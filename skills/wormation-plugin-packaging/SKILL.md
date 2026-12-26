@@ -21,7 +21,7 @@ Read a file only when its condition applies. A default package needs none.
 | [sdk-upgrade.md](references/sdk-upgrade.md) | The SDK or protocol changed since the last release |
 | [credential-providers.md](references/credential-providers.md) | The package generates credential metadata or shares an account |
 | [requirements.md](references/requirements.md) | The manifest has `protocol = "0.3.0"` |
-| [release-checks.md](references/release-checks.md) | Releasing an integration that uses HTTP, service lookups, credentials, icons, protected requests or CI |
+| [release-checks.md](references/release-checks.md) | Releasing an integration that uses HTTP, scoped or field-based lookups, credentials, icons, protected requests or CI |
 | [publishing.md](references/publishing.md) | Setting up CI releases or publishing on GitHub, GitLab or Forgejo |
 | [troubleshooting.md](references/troubleshooting.md) | A build, pack, upload, editor or run step fails |
 
@@ -86,6 +86,7 @@ The manifest is limited to 96 KiB including icons and the component to 24 MiB.
 - **Tenant package:** A node's `.wormation-plugin` is JSON containing the
   manifest and base64 component. Renaming a `.wasm` cannot produce this format.
   List the requested HTTPS hosts, credential types and affected kinds.
+  For each `choices:<key>` grant, identify the GET route and target field.
 - **Directory plugin:** The artifact is the `.wasm` component itself, shared
   across tenants. Directory plugins lack the tenant credential picker.
 - **Upgrade:** Bump the manifest version, rebuild and test. Saved nodes pin the

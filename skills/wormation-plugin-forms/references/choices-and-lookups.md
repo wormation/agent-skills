@@ -11,7 +11,8 @@ choices and built-in lookups need protocol 0.3.0 and Wormation 0.53+.
 | Find an option in a long list | `searchable` | None; older editors show a plain select |
 | Options that depend on another select | `dependsOn` and `parents` | `dependent-choices` |
 | Values from a built-in profile | `lookup` | `lookup:<profile>:<field>[:<parent>]` |
-| Values from a service GET (0.62+) | `lookups` | `choices:<field>` |
+| One service GET per field (0.62+) | `lookups` keyed by field | `http`, `choices:<field>` |
+| GET routes by connection and operation (0.67+) | `lookups` keyed by route | `http`, `choices:<key>` per route |
 | Any other live data | A text field with help | None |
 
 ## Search operations locally
@@ -67,7 +68,7 @@ operation changes. Check the action and its confirmation again in the guest.
 
 ### Built-in profiles
 
-Use the [SDK profile examples](https://github.com/wormation/plugin-sdk/blob/v0.6.0/fixtures/lookups.json).
+Use the [SDK profile examples](https://github.com/wormation/plugin-sdk/blob/v0.7.0/fixtures/lookups.json).
 Keep a normal string input,
 for example `{"type":"string","name":"branch","label":"Branch","lookup":"branches","lookupParent":"repo"}`.
 Declare a preceding string `repo` with `lookup: "repositories"`. Use
@@ -97,22 +98,46 @@ test them with an installed package.
 
 ### Scoped GET alternatives (SDK 0.7.0, Wormation 0.67+)
 
-Give each route a separate key and `choices:<key>` grant. The caller requests
-the target field. The host chooses the bound connection and matches preceding
-selects. Keep every pair of alternatives disjoint and count each toward the
-16-route limit. For example, `choices:shop_product` approves this entry:
+Use protocol 0.3.0 and Wormation 0.67+ on the packer, CI verifier, server,
+editor and all workers. Here two bound credential types fill one editable SKU:
 
 ```json
-{"shop_product":{"target":"sku","connection":"paas","when":{"operation":["product.get"]},
- "scope":"scopeCode","inherit":"store_code","path":"/rest/{scopeCode}/V1/products",
- "page":{"param":"searchCriteria[currentPage]","size":"searchCriteria[pageSize]"},
- "items":"/items","label":["/name"],"value":"/sku","detail":"/sku"}}
+{"fields":[
+  {"type":"select","name":"operation","label":"Operation","runtimeExpression":false,
+   "options":[{"value":"product.get","label":"Get product"}]},
+  {"type":"string","name":"scopeCode","label":"Store"},
+  {"type":"string","name":"sku","label":"SKU"}],
+ "lookups":{
+  "shop_product":{"target":"sku","connection":"paas","when":{"operation":["product.get"]},
+   "scope":"scopeCode","inherit":"store_code","path":"/rest/{scopeCode}/V1/products",
+   "page":{"param":"searchCriteria[currentPage]","size":"searchCriteria[pageSize]"},
+   "items":"/items","label":["/name"],"value":"/sku","detail":"/sku"},
+  "cloud_product":{"target":"sku","connection":"saas","when":{"operation":["product.get"]},
+   "scope":"scopeCode","path":"/V1/products",
+   "page":{"param":"searchCriteria[currentPage]","size":"searchCriteria[pageSize]"},
+   "items":"/items","label":["/name"],"value":"/sku","detail":"/sku"}}}
 ```
 
-Declare `scopeCode` as a preceding string and `store_code` as a public
-connection field. Blank inherits it. `/` skips the segment. For a service
-that prohibits overrides, keep `scope`, omit `inherit` and remove the segment.
-Use literal bracketed keys. Check both page two and cross-scope rejection.
+Declare `http` in the guest. The manifest needs `http`, `choices:shop_product`
+and `choices:cloud_product`. Pass each route key to the helper below. The
+caller requests `sku`; for MCP supply the matching `lookupVariants` parents.
+Each alternative counts toward the limit of 16 lookups per kind, including
+built-in profiles. Keep manual SKU entry available without either grant.
+
+- Set `target`, `connection` (bound type ID) and nonempty `when` together.
+  Use actual option values from earlier selects. For the same target and
+  connection, each pair must have disjoint values on at least one shared
+  selector. Never mix a plain route and scoped routes on one field.
+- Optional `scope` names an earlier string. With one whole `{scopeCode}`
+  segment, `inherit` must name a public connection field. Blank inherits
+  `store_code`; `/` skips the segment. Without the segment, omit `inherit`:
+  a nonblank override disables `cloud_product`. Count selectors and scope
+  toward the three distinct parents per route.
+- For any GET with bracketed parameters use SDK 0.7.0 and Wormation 0.67+.
+  Use a base and up to eight nonempty bracketed parts (`A-Z`, `a-z`, `0-9`,
+  `_`, `.` or `-`), 64 ASCII bytes total per name. The worker encodes once.
+  Across query, search and paging, reject duplicates and nested conflicts
+  such as `page` with `page[size]`. Test page two and cross-store rejection.
 
 ### Service-specific GET (Wormation 0.62+)
 
@@ -128,8 +153,8 @@ the user selects an entry by title and the draft stores its ID:
    "label":["/title","/slug"],"value":"/id","detail":"/locale"}}}
 ```
 
-With SDK 0.6.0, start with the form **without** the `lookups` entry and pass
-the object under `lookups.id` as `route`. Keep the returned form:
+With SDK 0.6.0+, start with the form **without** `lookups` and pass the
+object under `lookups.id` as `route`. Keep the returned form for each call:
 
 | Language | Add one lookup |
 |---|---|
@@ -140,10 +165,10 @@ the object under `lookups.id` as `route`. Keep the returned form:
 Each call validates the entire form. For a large Rust form, build and compare
 the checked form in a native test, then serialize the same schema once in the
 guest to conserve descriptor fuel. SDK 0.5.0 users can write the JSON directly
-and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.6.0/fixtures/declared-lookups.json).
+and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.7.0/fixtures/declared-lookups.json).
 
 Declare `http` in the guest and include `http` and `choices:id` in the
-kind's manifest `requires`. Add a separate `choices:<field>` for each route.
+kind's manifest `requires`. For a plain route the key is the field name.
 Never put both `lookup` and `lookups` on the same target. Use a bound plugin
 bearer, header, Basic or OAuth client credentials account, or set
 `http_credential = true` for native HTTP Bearer, Header or Basic.

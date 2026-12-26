@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-forms
-description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings, searchable or dependent choices, service lookups that save IDs and new widgets.
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings, searchable or dependent choices, scoped service lookups, bracketed paging parameters and new widgets.
 license: MIT
 ---
 
@@ -20,7 +20,7 @@ Read a file only when its condition applies.
 |---|---|
 | [fields.md](references/fields.md) | Choosing a builder or property, fixing a schema error or changing a released form |
 | [examples.md](references/examples.md) | Writing a form with operations, paging or a payload |
-| [choices-and-lookups.md](references/choices-and-lookups.md) | Options are searchable, depend on another field or come from the service |
+| [choices-and-lookups.md](references/choices-and-lookups.md) | Options are searchable, depend on another field or come from a service, including routes selected by connection, operation or store |
 | [expressions.md](references/expressions.md) | A field accepts expressions or templates |
 | [credential-forms.md](references/credential-forms.md) | Defining account fields, sharing an account or configuring a protected action |
 
@@ -64,7 +64,8 @@ lookup helpers arrived in 0.4.0. For a service-specific picker, SDK 0.6.0 adds
 `with_lookup` (`withLookup` in JavaScript). It checks a top-level `lookups`
 map. The worker needs protocol 0.3.0 and Wormation 0.62.0+. For scoped
 alternatives and bracketed parameters use SDK 0.7.0 and Wormation 0.67.0+
-throughout, including CI. Give every route a separate grant. Preserve the
+throughout, including CI. Give every route its own `choices:<key>` grant,
+even when several routes fill the same field. Preserve the
 existing guest world on an SDK-only upgrade.
 
 Use a select for a fixed set, `string` for one line, `text` for several, `code`

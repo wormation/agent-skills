@@ -69,12 +69,20 @@ The same module works with either world:
 Serialize static schemas once at module scope in JavaScript and Python.
 Validate large Rust catalogues in a native test to conserve WASM fuel.
 
-For a service picker on `plugin-v3`, pass the complete form, string field name
-and read-only GET declaration to `forms::with_lookup` (Rust), `f.withLookup`
-(JavaScript) or `f.with_lookup` (Python). Use the returned form. Declare `http`
-in the guest and add `choices:<field>` per route to the manifest. Check for
-Wormation 0.62.0+ throughout the build and runtime fleet. An SDK upgrade alone
-on `plugin` still supports the existing host; leave the picker out of that build.
+For a service picker on `plugin-v3`, pass the form, route key and read-only GET
+declaration to `forms::with_lookup` (Rust), `f.withLookup` (JavaScript) or
+`f.with_lookup` (Python). Pass the returned form into the next call. Declare
+`http` in the guest and include `http` and each `choices:<key>` in the manifest.
+
+- **Wormation 0.62+:** use the editable string field's name as the key.
+- **Wormation 0.67+:** for [scoped routes](https://github.com/wormation/plugin-sdk/blob/v0.7.0/fixtures/declared-lookups.json),
+  give each alternative a unique key. Set `target` to the string field,
+  `connection` to a bound credential type ID and `when` to allowed values of
+  preceding selects. Ensure only one route can match. Bracketed query names
+  also require 0.67+, even on a single field-keyed route.
+
+Keep the picker out of default-world builds. An SDK-only upgrade preserves
+their existing host compatibility.
 
 ## Build
 

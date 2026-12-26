@@ -21,7 +21,7 @@ guest code, read the starter in your language first: `assets/starters/`.
 | [testing.md](references/testing.md) | Testing any node that calls an API, or handling more than 16 items or large replies |
 | [sdk-and-build.md](references/sdk-and-build.md) | Upgrading any SDK version, setting up a build by hand, or fixing a build or link error |
 | [protocol-0.3.md](references/protocol-0.3.md) | The node needs per-item expressions, batches, item errors, time or retry control |
-| [requirements.md](references/requirements.md) | Writing or checking `requires` in a protocol 0.3.0 manifest, including `choices:<field>` for service lookups |
+| [requirements.md](references/requirements.md) | Writing or checking `requires` in a protocol 0.3.0 manifest, including `choices:<key>` for each service lookup route |
 | [http-and-items.md](references/http-and-items.md) | Calling an API, paging, or bodies over 2 MiB |
 | [credentials.md](references/credentials.md) | The node needs an account, OAuth or a configurable destination |
 | [file-transfers.md](references/file-transfers.md) | Uploading or downloading files |

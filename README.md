@@ -54,8 +54,8 @@ new agent session and try one of the prompts below.
 
 | Skill | Example request |
 |---|---|
-| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.6.0 and keep it working on Wormation 0.27. |
-| [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Let users look up an order by title with their shop connection and save its ID. |
+| [wormation-plugin-development](skills/wormation-plugin-development/SKILL.md) | Upgrade my Rust plugin to SDK 0.7.0 and keep it working on Wormation 0.27. |
+| [wormation-plugin-forms](skills/wormation-plugin-forms/SKILL.md) | Let users find a product by name and save its SKU using the selected connection and store. |
 | [wormation-plugin-packaging](skills/wormation-plugin-packaging/SKILL.md) | Verify the generated credential bindings, pack a provider and its consumer, and check the compiled protocol. |
 
 **Choose credentials before configuring the node.** For a node with a
@@ -144,11 +144,12 @@ You only need a running installation to test tenant upload, the editor and worke
 [scoped lookups](skills/wormation-plugin-forms/references/choices-and-lookups.md)
 and bracketed paging parameters in Rust, JavaScript and Python. The selected
 connection, operation and store determine which records users can choose.
-This feature requires protocol 0.3.0 and Wormation 0.67.0+ on the packer,
+Both features require protocol 0.3.0 and Wormation 0.67.0+ on the packer,
 CI verifier, server, editor and all workers. Installed plugins need separate
 approval for each `choices:<key>` route. Keep manual IDs available.
 For GitHub builds, see the [pinned workflow](skills/wormation-plugin-packaging/references/publishing.md#github).
 
+SDK 0.6.0 introduced service GET lookups keyed by field (Wormation 0.62.0+).
 SDK 0.5.0 added a Rust helper for callback triggers (Wormation 0.61.0+).
 SDK 0.4.0 added searchable and dependent choices and optional worker lookups. Use Wormation
 0.53.0 or later for these features, protected HTTP and new upload formats. **Upgrading
