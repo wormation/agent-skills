@@ -1,7 +1,7 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.62.0. Older hosts reject unknown values.
+Wormation 0.67.0. Older hosts reject unknown values.
 
 The manifest must equal what the host derives from the component.
 `plugin_lab.py manifest --write` from `wormation-plugin-development` sets it, except
@@ -49,6 +49,7 @@ in the config schema and must appear in the manifest only.
 | `dependent-choices` | `dependsOn` on a select | — | 0.53 | No | Yes |
 | `lookup:<profile>:<field>[:<parent>]` | `lookup`, `lookupParent` on a string field | `http`, `http_credential = true`, no plugin-defined binding | 0.53 | Yes | 0.61+ |
 | `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth client credentials or native HTTP; no shared provider, secret URL, protected HTTP or second lookup on that field | 0.62 | Yes | 0.62+ |
+| `choices:<key>` | Scoped `lookups` with `target`, `connection`, `when` | `http`, bound connection, disjoint selectors and a separate grant per route. Bracketed parameters also require 0.67+. | 0.67 | Yes | 0.67+ |
 | `callback-trigger` | `callbackTrigger` | Nothing else: no inputs, one `main` output, no credential, `automatic_retry = false` | 0.61 | Yes | 0.61+ |
 
 ## Protected HTTP

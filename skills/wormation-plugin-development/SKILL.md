@@ -62,7 +62,7 @@ Get this green before changing anything. Then edit `src/lib.rs`, `guest.js` or
 [plugin-hello-python](https://github.com/wormation/plugin-hello-python). It
 includes CI and release workflows. Rename `id`, `kinds`, `display_name` and the
 Cargo package, replace the greeting checks in `check.py`, set your own Git remote
-and update the SDK to 0.6.0. Its `check.py`, `README.md`, `justfile` and assets
+and update the SDK to 0.7.0. Its `check.py`, `README.md`, `justfile` and assets
 describe the greeting demo; adapt or remove them. For an API call without protocol
 0.3.0, also copy `scripts/plugin_lab.py`, script its replies and reject more than
 16 requests before sending the first. Without repository access use the

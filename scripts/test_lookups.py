@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.6.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.7.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
@@ -42,6 +42,19 @@ class ServiceLookups(unittest.TestCase):
         requirements.remove("choices:id")
         self.assertEqual(list(lab.manifest_problems(self.plugin, [self.row], manifest)),
                          ["shop.entries: add choices:id to requires"])
+
+    def test_scoped_grant_is_the_route_key(self):
+        guide = SKILLS / "wormation-plugin-forms/references/choices-and-lookups.md"
+        section = guide.read_text().split("### Scoped GET alternatives", 1)[1]
+        routes = json.loads(re.search(r"```json\n(.*?)\n```", section, re.S)[1])
+        form = {"fields": [
+            {"type": "select", "name": "operation", "label": "Operation",
+             "options": [{"value": "product.get", "label": "Get product"}]},
+            {"type": "string", "name": "scopeCode", "label": "Store"},
+            {"type": "string", "name": "sku", "label": "SKU"},
+        ]}
+        checked = forms.with_lookup(form, "shop_product", routes["shop_product"])
+        self.assertEqual(lab.requirements({**self.row, "schema": checked}), ["choices:shop_product", "http"])
 
     def test_rejected_combinations(self):
         with self.assertRaisesRegex(lab.Problem, "protocol 0.3.0"):

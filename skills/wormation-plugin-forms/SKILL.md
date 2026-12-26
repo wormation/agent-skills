@@ -58,11 +58,13 @@ connection when the user changes operation.
 
 ## Choose the fields
 
-SDK 0.6.0 is current. Check the lockfile first. The optional `forms` helpers
+SDK 0.7.0 is current. Check the lockfile first. The optional `forms` helpers
 work in both worlds since 0.3.0. Searchable and dependent choices and built-in
 lookup helpers arrived in 0.4.0. For a service-specific picker, SDK 0.6.0 adds
 `with_lookup` (`withLookup` in JavaScript). It checks a top-level `lookups`
-map. The worker needs protocol 0.3.0 and Wormation 0.62.0+. Preserve the
+map. The worker needs protocol 0.3.0 and Wormation 0.62.0+. For scoped
+alternatives and bracketed parameters use SDK 0.7.0 and Wormation 0.67.0+
+throughout, including CI. Give every route a separate grant. Preserve the
 existing guest world on an SDK-only upgrade.
 
 Use a select for a fixed set, `string` for one line, `text` for several, `code`

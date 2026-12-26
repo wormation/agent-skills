@@ -138,15 +138,16 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.6.0
+## Use SDK 0.7.0
 
-[SDK 0.6.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.6.0) adds
-[service-specific lookups](skills/wormation-plugin-forms/references/choices-and-lookups.md)
-in Rust, JavaScript and Python. Users can choose a record by name and save its ID.
-This feature requires protocol 0.3.0 and Wormation 0.62.0+ on the packer,
+[SDK 0.7.0](https://github.com/wormation/plugin-sdk/tree/v0.7.0) adds
+[scoped lookups](skills/wormation-plugin-forms/references/choices-and-lookups.md)
+and bracketed paging parameters in Rust, JavaScript and Python. The selected
+connection, operation and store determine which records users can choose.
+This feature requires protocol 0.3.0 and Wormation 0.67.0+ on the packer,
 CI verifier, server, editor and all workers. Installed plugins need separate
-approval for each `choices:<field>` route. Keep manual IDs available.
-For GitHub builds, see the [pinned v1.14.0 workflow](skills/wormation-plugin-packaging/references/publishing.md#github).
+approval for each `choices:<key>` route. Keep manual IDs available.
+For GitHub builds, see the [pinned workflow](skills/wormation-plugin-packaging/references/publishing.md#github).
 
 SDK 0.5.0 added a Rust helper for callback triggers (Wormation 0.61.0+).
 SDK 0.4.0 added searchable and dependent choices and optional worker lookups. Use Wormation
@@ -159,9 +160,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.6.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.6.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.6.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.7.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.7.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.7.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

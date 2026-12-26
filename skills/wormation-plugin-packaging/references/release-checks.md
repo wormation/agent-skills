@@ -40,7 +40,9 @@ so it does not test the grants.
 ## Verify service lookups
 
 For each string field in `lookups`, expect `http` in the guest and both
-`http` and `choices:<field>` in the kind's manifest. Remove one requirement
+`http` and `choices:<key>` in the kind's manifest. For scoped alternatives
+or bracketed query keys check that both CI jobs, the editor, the server and
+every worker use Wormation 0.67.0+. Remove one requirement
 in a disposable copy and confirm packing fails. Check the actual host pins
 for both CI build and independent verification. `plugin-release-action`
 v1.13.0 predates declared lookups. Use [v1.14.0](https://github.com/wormation/plugin-release-action/releases/tag/v1.14.0)

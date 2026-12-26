@@ -1,6 +1,6 @@
 # SDK setup and builds
 
-Pins, imports and build flags per language. Applies to SDK 0.6.0, the current
+Pins, imports and build flags per language. Applies to SDK 0.7.0, the current
 release. Feature minimums are named where they are lower.
 
 ## Choose the version
@@ -10,6 +10,8 @@ alone keeps the current protocol**: both WIT worlds are unchanged since
 SDK 0.2.0. Forms need SDK 0.3.0; searchable choices, dependent choices and
 built-in lookup profiles need 0.4.0 for their helpers. Rust's `forms::CallbackTrigger`
 arrived in 0.5.0. SDK 0.6.0 adds service-specific lookup helpers in all three languages.
+SDK 0.7.0 supports scoped routes and bracketed parameters. These require
+Wormation 0.67.0+ on the packer, CI verifier, server, editor and workers.
 Check the existing guest imports, build flags and manifest first.
 Preserve the world on an SDK upgrade and the SDK pin on unrelated edits. Honor
 an explicitly requested older SDK; use hand-written fields before 0.3.0.
@@ -18,18 +20,18 @@ an explicitly requested older SDK; use hand-written fields before 0.3.0.
 
 These commands target the default world:
 
-- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.6.0 --features guest,forms`.
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.7.0 --features guest,forms`.
   `forms` is optional. For an existing `guest-v3` dependency keep `guest-v3`
   and add `forms` to its feature list. Keep `serde_json` as a direct
   dependency when using `json!`.
   For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
   Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
-- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.6.0`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.7.0`.
   Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
   and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
   `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin --disable all`
   to jco with `wit` set to `witPath`.
-- **Python (PyPI):** `uv add wormation-plugin-sdk==0.6.0` updates `pyproject.toml`
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.7.0` updates `pyproject.toml`
   and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
   In the build script, `import wormation_plugin_sdk as sdk` and pass
   `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
@@ -90,7 +92,7 @@ services, so a guest that imports WASI fails to load.
 ## Check the contract
 
 Use the installed WIT and bindings together. Compare `node.wit` with the
-matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.6.0/release.json):
+matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.7.0/release.json):
 `sha256` for `wit/`, `extensions["wit-v3"].sha256` for `wit-v3/`.
 An upgrade from 0.2.0 or later needs no change to a matching `sdk-wit.sha256`
 or `clock-wit.sha256`. Rebuild from the lockfile, run `python3 check.py`
