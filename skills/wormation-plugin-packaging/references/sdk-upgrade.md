@@ -1,7 +1,9 @@
 # SDK and protocol upgrades
 
 Verify that an upgraded build still matches its manifest and saved nodes.
-Applies to SDK 0.7.0, the current release.
+Applies to SDK 0.8.0, the current release.
+For a fourth lookup parent, upgrade the packer, CI verifier, server, editor
+and all workers to Wormation 0.68.0+ before installing the plugin.
 
 ## Compare contract, component and manifest
 
@@ -10,7 +12,7 @@ match SDK 0.2.0, so an SDK upgrade alone keeps the world.
 
 1. Check the exact SDK version in `Cargo.lock`, `package-lock.json` or
    `uv.lock`. Use the installed package's WIT. Compare its `node.wit` digest
-   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.7.0/release.json)
+   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.8.0/release.json)
    for that version. For other SDK versions, select the matching release.
 2. Rebuild and run `wasm-tools component wit plugin.wasm`. Match the **export**
    to the manifest before packing:

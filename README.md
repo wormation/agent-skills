@@ -138,7 +138,13 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.7.0
+## Use SDK 0.8.0
+
+[SDK 0.8.0](https://github.com/wormation/plugin-sdk/tree/v0.8.0) supports
+four distinct earlier fields for one lookup. For example, a review comment
+can depend on the owner, repository, pull request number and review ID.
+Upgrade the packer, CI verifier, server, editor and all workers to Wormation
+0.68.0+ before using a fourth parent, even if the field is optional.
 
 [SDK 0.7.0](https://github.com/wormation/plugin-sdk/tree/v0.7.0) adds
 [scoped lookups](skills/wormation-plugin-forms/references/choices-and-lookups.md)
@@ -161,9 +167,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.7.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.7.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.7.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.8.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.8.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.8.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

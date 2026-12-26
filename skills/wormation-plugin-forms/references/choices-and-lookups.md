@@ -132,7 +132,7 @@ built-in profiles. Keep manual SKU entry available without either grant.
   segment, `inherit` must name a public connection field. Blank inherits
   `store_code`; `/` skips the segment. Without the segment, omit `inherit`:
   a nonblank override disables `cloud_product`. Count selectors and scope
-  toward the three distinct parents per route.
+  toward the limit of four distinct parents per route (three on Wormation 0.67).
 - For any GET with bracketed parameters use SDK 0.7.0 and Wormation 0.67+.
   Use a base and up to eight nonempty bracketed parts (`A-Z`, `a-z`, `0-9`,
   `_`, `.` or `-`), 64 ASCII bytes total per name. The worker encodes once.
@@ -165,7 +165,7 @@ object under `lookups.id` as `route`. Keep the returned form for each call:
 Each call validates the entire form. For a large Rust form, build and compare
 the checked form in a native test, then serialize the same schema once in the
 guest to conserve descriptor fuel. SDK 0.5.0 users can write the JSON directly
-and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.7.0/fixtures/declared-lookups.json).
+and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.8.0/fixtures/declared-lookups.json).
 
 Declare `http` in the guest and include `http` and `choices:id` in the
 kind's manifest `requires`. For a plain route the key is the field name.

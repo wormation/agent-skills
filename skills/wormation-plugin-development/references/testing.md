@@ -97,6 +97,9 @@ worker GET. On an installed package, test selection with a saved connection,
 denial after revocation and manual fallback (Wormation 0.62+).
 
 For scoped routes or bracketed parameters use Wormation 0.67+ throughout.
+For four distinct parents use SDK 0.8.0 and Wormation 0.68+ throughout.
+On a mixed fleet, check that the host blocks the lookup even when the user
+omits an optional fourth input. Verify that manual entry still works.
 Test page two, then change the connection, operation or store. Discard stale
 results and verify that granting one route leaves the other inaccessible.
 

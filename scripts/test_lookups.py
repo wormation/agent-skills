@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.7.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.8.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
@@ -46,6 +46,16 @@ class ServiceLookups(unittest.TestCase):
         requirements.remove("choices:id")
         self.assertEqual(list(lab.manifest_problems(self.plugin, [self.row], manifest)),
                          ["shop.entries: add choices:id to requires"])
+
+    def test_four_parents_share_one_grant(self):
+        names = ["owner", "repository", "pull", "review", "extra", "comment"]
+        form = {"fields": [{"name": n, "label": n, "type": "string"} for n in names]}
+        route = {"path": "/repos/{owner}/{repository}/pulls/{pull}/reviews/{review}/comments",
+                 "items": "", "label": ["/path"], "value": "/id"}
+        checked = forms.with_lookup(form, "comment", route)
+        self.assertEqual(lab.requirements({**self.row, "schema": checked}), ["choices:comment", "http"])
+        with self.assertRaisesRegex(ValueError, "lookups"):
+            forms.with_lookup(form, "comment", {**route, "query": {"q": {"field": "extra", "optional": True}}})
 
     def test_scoped_grants_use_both_route_keys(self):
         form = documented_form("Scoped GET alternatives")
