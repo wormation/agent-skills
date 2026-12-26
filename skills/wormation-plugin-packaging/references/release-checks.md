@@ -45,8 +45,9 @@ grants. Remove one requirement in a disposable copy and confirm packing fails.
 
 Check the local packer, CI build and independent verifier, editor, server and
 every worker. Plain field-keyed routes need Wormation 0.62.0+. Scoped routes
-or bracketed parameter names require 0.67.0+, even for a single route. On
-GitHub pin both jobs to the reviewed [plugin-release-action v1.16.0 commit](https://github.com/wormation/plugin-release-action/commit/435994cffb76a0b301b69980d0a38d330279679f)
+or bracketed parameter names require 0.67.0+, even for a single route.
+Four distinct parents require 0.68.0+, including optional parents. On
+GitHub pin both jobs to the reviewed [plugin-release-action v1.17.0 commit](https://github.com/wormation/plugin-release-action/commit/d1ae6059f10ea08b91a55dbc2f27c4ee709c9b37)
 or verify that a successor meets the same minimum.
 
 Have the operator review the route, projection and selected account for each
