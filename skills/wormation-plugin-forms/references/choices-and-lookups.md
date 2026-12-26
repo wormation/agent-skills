@@ -174,7 +174,10 @@ bearer, header, Basic or OAuth client credentials account, or set
 `http_credential = true` for native HTTP Bearer, Header or Basic.
 
 Each explicit action makes one worker GET under the saved connection's base
-URL. Use at most three earlier string/select parents with literal values.
+URL. Use at most four distinct earlier string/select parents with literal
+values. Count selectors and optional inputs, even when omitted. A fourth
+parent needs SDK 0.8.0 and Wormation 0.68+ for the packer, verifier, server,
+editor and all live workers. Keep to three on older versions.
 Keep paths relative to the service, starting with `/`. Use `query` for
 parameters. Allow at most eight parameter names including search and paging,
 256 bytes per path or pointer, 16 lookups including profiles and 32 KiB per form.
