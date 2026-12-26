@@ -95,6 +95,25 @@ plugin-defined credential binding. Other profiles are rejected. From
 Wormation 0.61 a development link can use these profiles without grants. On older hosts
 test them with an installed package.
 
+### Scoped GET alternatives (SDK 0.7.0, Wormation 0.67+)
+
+Give each route a separate key and `choices:<key>` grant. The caller requests
+the target field. The host chooses the bound connection and matches preceding
+selects. Keep every pair of alternatives disjoint and count each toward the
+16-route limit. For example, `choices:shop_product` approves this entry:
+
+```json
+{"shop_product":{"target":"sku","connection":"paas","when":{"operation":["product.get"]},
+ "scope":"scopeCode","inherit":"store_code","path":"/rest/{scopeCode}/V1/products",
+ "page":{"param":"searchCriteria[currentPage]","size":"searchCriteria[pageSize]"},
+ "items":"/items","label":["/name"],"value":"/sku","detail":"/sku"}}
+```
+
+Declare `scopeCode` as a preceding string and `store_code` as a public
+connection field. Blank inherits it. `/` skips the segment. For a service
+that prohibits overrides, keep `scope`, omit `inherit` and remove the segment.
+Use literal bracketed keys. Check both page two and cross-scope rejection.
+
 ### Service-specific GET (Wormation 0.62+)
 
 Use protocol 0.3.0. Check the packer, CI verifier, server, editor and every

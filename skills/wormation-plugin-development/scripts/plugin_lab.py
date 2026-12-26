@@ -196,11 +196,11 @@ def requirements(row):
         profiles = sum("lookup" in field for field in fields)
         check(profiles + len(schema["lookups"]) <= 16, "at most 16 lookups per kind")
         for name, route in schema["lookups"].items():
-            targets = [f for f in fields if f.get("name") == name]
+            check(isinstance(route, dict), f"lookups.{name} needs a declaration object")
+            targets = [f for f in fields if f.get("name") == route.get("target", name)]
             check(len(targets) == 1 and targets[0].get("type") == "string"
                   and "lookup" not in targets[0] and "lookupParent" not in targets[0],
                   f"invalid lookup target: {name}")
-            check(isinstance(route, dict), f"lookups.{name} needs a declaration object")
             out.add(f"choices:{name}")
     if any("dependsOn" in field for field in fields):
         out.add("dependent-choices")
