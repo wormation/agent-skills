@@ -97,7 +97,7 @@
       "assertions": [
         "Moves the account setting into a public credential field and the URL into the credential's Service URL or fixed origin.",
         "Sets expose = true and reads origin and fields from config.credential in the guest, noting secrets are never passed.",
-        "Uses auth kind oauth2_client_credentials with a fixed HTTPS token_url on a requested host and explains the host approval.",
+        "Uses auth kind oauth2_client_credentials with a fixed HTTPS token_url on a requested host and explains the host approval, or token_path without a second host if each installation issues its own tokens.",
         "Checks that the CI packer and verifier support the connection manifest."
       ]
     },

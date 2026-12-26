@@ -35,7 +35,7 @@ values or secret defaults.
 | `bearer` | — | `token` (secret) |
 | `header` | `header`, e.g. `X-Api-Key` | `value` (secret; default field name `api_key`) |
 | `basic` | — | `username` (public), `password` (secret) |
-| `oauth2_client_credentials` | fixed HTTPS `token_url`, optional `scope` | `client_id` (public), `client_secret` (secret) |
+| `oauth2_client_credentials` | fixed HTTPS `token_url`, or `token_path` below `service_url` (Wormation newer than 0.69.0 and SDK newer than 0.8.0); optional `scope` | `client_id` (public), `client_secret` (secret) |
 
 For a shop, store the URL, token and default store in Credentials. Ask for
 the SKU and optional store override on the node. Example build step:

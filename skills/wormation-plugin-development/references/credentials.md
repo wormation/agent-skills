@@ -142,6 +142,15 @@ The token URL must be HTTPS on a host listed in `hosts`; the administrator
 approves it with the type. The worker exchanges, stores and refreshes the token
 and applies it as Bearer on the credential's origin; the guest never sees it.
 
+If each installation of a service issues its own tokens, as Shopware does, use
+`token_path = "/oauth/token"` instead of `token_url`. The worker appends it to
+the Service URL, including its base path. Leave out `origin`, set
+`hosts_from_credentials` or `tenant_hosts`, and use `service_url.path = true`
+if the API has a base path. Approving the destination covers the token request,
+so list no token host. Never ask users to paste a short-lived token or a
+separate token URL. This needs a Wormation version newer than 0.69.0 on the
+packer, verifier, server and all workers.
+
 A type has one strategy. To offer several connections on one node, for example
 a token type and an OAuth type, add one `[[credential_bindings]]` entry per type
 for the same kind with the same `required` flag; the guest tells them apart by
