@@ -39,18 +39,25 @@ so it does not test the grants.
 
 ## Verify service lookups
 
-Expect `http` in the guest and `http` plus one `choices:<key>` per `lookups`
+For a public lookup check `publicHost` against fixed hosts, the lack of
+credentials and the individual `choices:<field>` grant. Verify the size
+limit and private-address denial. Require Wormation 0.71.0+ throughout,
+including the independent verifier. Release action v1.19.0 uses 0.71.0.
+Test the 2 MiB default. Only a public map on a kind with `http-body-10m`
+can request `bodyMiB: 10`. Verify that a download-only kind keeps its grants.
+
+For connection lookups expect `http` in the guest and `http` plus one `choices:<key>` per `lookups`
 entry in the kind's manifest. For two keys targeting `sku`, verify both
 grants. Remove one requirement in a disposable copy and confirm packing fails.
 
 Check the local packer, CI build and independent verifier, editor, server and
-every worker. Plain field-keyed routes need Wormation 0.62.0+. Scoped routes
+every worker. Plain connection routes need Wormation 0.62.0+. Scoped routes
 or bracketed parameter names require 0.67.0+, even for a single route.
-Four distinct parents require 0.68.0+, including optional parents. On
-GitHub pin both jobs to the reviewed [plugin-release-action v1.18.0 commit](https://github.com/wormation/plugin-release-action/commit/b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58)
+Four distinct parents require 0.68.0+, including optional parents. For public
+and connection routes pin both jobs to the reviewed [plugin-release-action v1.19.0 commit](https://github.com/wormation/plugin-release-action/commit/85dab881972db474a724ce38aeda5d3b01df4ad2)
 or verify that a successor meets the same minimum.
 
-Have the operator review the route, projection and selected account for each
+Have the operator review the route, projection and any selected account for each
 installed version. Withhold one grant, approve it and then revoke it. Check
 manual entry throughout, one GET per explicit lookup and only the ID saved.
 Switch connection, operation and store; verify the approved route cannot
@@ -107,7 +114,7 @@ never carry paths. If packing fails, read the error: it names the element or
 attribute that is not allowed, or the `plugin:` name missing from `[icons]`.
 Icons are signed with the manifest, so changing one needs a new version.
 
-For CI, check the `host.sh` pin of the selected `wormation/plugin-release-action`
+For CI, check the `tools.json` host pin of the selected `wormation/plugin-release-action`
 release. Both its packer and its independent verifier must understand the new
 manifest. For unknown fields, compare the CI pin with the deployed servers
 and workers. Use a compatible release or a matching local

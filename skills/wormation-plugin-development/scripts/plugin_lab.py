@@ -155,6 +155,13 @@ class Metadata:
         return "unavailable during metadata inspection"
 
 
+def public_host(host):
+    """Canonical DNS name, without scheme, wildcard, address or port."""
+    return (isinstance(host, str) and len(host) <= 253 and re.search(r"\.[a-z]{2,63}\Z", host)
+            and all(re.fullmatch(r"[a-z0-9-]{1,63}", part)
+                    and not part.startswith("-") and not part.endswith("-") for part in host.split(".")))
+
+
 def requirements(row):
     """Derive a 0.3.0 kind's manifest `requires` as the host does."""
     kind, schema, retry = row["kind"], row["schema"], row["automatic-retry"]
@@ -191,12 +198,29 @@ def requirements(row):
                   f"lookup on {field.get('name')}: only labels, labelIds and branches need lookupParent")
             out.add(":".join(["lookup", field["lookup"], field["name"], *([parent] if parent else [])]))
     if "lookups" in schema:
-        check("http" in out and "protectedHttp" not in schema and isinstance(schema["lookups"], dict),
-              "lookups need HTTP and a map of string fields")
+        routes = schema["lookups"]
+        check("protectedHttp" not in schema and isinstance(routes, dict),
+              "lookups need a map of string fields and cannot use protected HTTP")
         profiles = sum("lookup" in field for field in fields)
-        check(profiles + len(schema["lookups"]) <= 16, "at most 16 lookups per kind")
-        for name, route in schema["lookups"].items():
+        check(profiles + len(routes) <= 16, "at most 16 lookups per kind")
+        public = any(isinstance(r, dict) and "publicHost" in r for r in routes.values())
+        check(not profiles if public else "http" in out,
+              "public lookups exclude profiles; connection lookups need HTTP")
+        host = None
+        for name, route in routes.items():
             check(isinstance(route, dict), f"lookups.{name} needs a declaration object")
+            if public:
+                host = host or route.get("publicHost")
+                check(public_host(host) and route.get("publicHost") == host
+                      and route.keys() <= {"publicHost", "path", "items", "query", "mapValues", "bodyMiB", "label", "value", "detail"},
+                      "public lookups need one fixed host and no connection or paging")
+                if "mapValues" in route:
+                    check(route["mapValues"] is True and isinstance(route.get("items"), str)
+                          and re.fullmatch(r"/[^/~]+", route["items"]), "mapValues needs one top-level object")
+                check(route.get("bodyMiB", 2) == 2 or (route["bodyMiB"] == 10 and route.get("mapValues") is True
+                      and schema.get("httpBodyMiB") == 10), "large public maps require httpBodyMiB: 10")
+            else:
+                check(not {"mapValues", "bodyMiB"} & route.keys(), "mapValues and bodyMiB need publicHost")
             targets = [f for f in fields if f.get("name") == route.get("target", name)]
             check(len(targets) == 1 and targets[0].get("type") == "string"
                   and "lookup" not in targets[0] and "lookupParent" not in targets[0],
@@ -272,6 +296,15 @@ def manifest_problems(plugin, rows, manifest):
     if manifest.get("protocol") != ("0.3.0" if plugin.v3 else None):
         yield 'protocol must be "0.3.0"' if plugin.v3 else "the component uses the default protocol; remove protocol"
     wanted, actual = policies(plugin, rows), manifest.get("execution", {})
+    for row in rows:
+        for route in row["schema"].get("lookups", {}).values():
+            if "publicHost" in route:
+                if (route["publicHost"] not in manifest.get("hosts", [])
+                        or any(manifest.get(k) for k in ("http_credential", "tenant_hosts", "hosts_from_credentials"))
+                        or "requires_provider" in manifest
+                        or any(row["kind"] in binding.get("kinds", []) for binding in manifest.get("credential_bindings", []))):
+                    yield f"{row['kind']}: public lookups require a fixed manifest host and an unbound kind"
+                break
     for kind in sorted(set(wanted) | set(actual)):
         want, have = wanted.get(kind), actual.get(kind)
         if want is None:
@@ -754,7 +787,7 @@ def main():
     for line in advice(plugin, rows, manifest):
         print(f"ADVICE {line}")
     if problems:
-        print("Run `manifest --write` to fix the manifest.")
+        print("Use `manifest --write` for kinds, protocol and execution. Review hosts and bindings manually.")
         return 1
     if args.command == "manifest":
         print("Manifest matches the component.")

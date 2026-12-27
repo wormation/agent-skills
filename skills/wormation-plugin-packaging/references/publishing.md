@@ -37,14 +37,16 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58 # Wormation 0.70.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@85dab881972db474a724ce38aeda5d3b01df4ad2 # v1.19.0
 ```
 
 Use the same reviewed commit for the standalone CI action and the reusable
-release workflow. [This revision](https://github.com/wormation/plugin-release-action/commit/b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58)
-uses Wormation 0.70.0 for packing and independent verification, including
-`token_path` for OAuth types,
+release workflow. [This revision](https://github.com/wormation/plugin-release-action/commit/85dab881972db474a724ce38aeda5d3b01df4ad2)
+uses Wormation 0.71.0 for packing and independent verification, including
+public GET lookups, `token_path` for OAuth types,
 scoped `choices:<key>` routes and up to four distinct parents per lookup.
+For `publicHost` routes, upgrade the server, editor and every worker to
+Wormation 0.71.0+ before installation.
 The moving `v1` alias can lag behind a release. The workflow
 runs `sh build.sh` and `python3 check.py`, packs, verifies and publishes.
 Check the pinned host against every requirement before upgrading.

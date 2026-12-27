@@ -1,7 +1,7 @@
 # SDK and protocol upgrades
 
 Verify that an upgraded build still matches its manifest and saved nodes.
-Applies to SDK 0.9.0, the current release.
+Applies to SDK 0.10.0, the current release.
 For a fourth lookup parent, upgrade the packer, CI verifier, server, editor
 and all workers to Wormation 0.68.0+ before installing the plugin.
 
@@ -12,7 +12,7 @@ match SDK 0.2.0, so an SDK upgrade alone keeps the world.
 
 1. Check the exact SDK version in `Cargo.lock`, `package-lock.json` or
    `uv.lock`. Use the installed package's WIT. Compare its `node.wit` digest
-   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.9.0/release.json)
+   with the [release manifest](https://github.com/wormation/plugin-sdk/releases/download/v0.10.0/release.json)
    for that version. For other SDK versions, select the matching release.
 2. Rebuild and run `wasm-tools component wit plugin.wasm`. Match the **export**
    to the manifest before packing:
@@ -33,12 +33,16 @@ match SDK 0.2.0, so an SDK upgrade alone keeps the world.
 A template can pin `wit/node.wit` in `sdk-wit.sha256` and `wit-v3/node.wit`
 separately in `clock-wit.sha256`. Check the file the build actually reads.
 
-SDK 0.6.0 adds helpers for `lookups`. Declaring one requires `plugin-v3`,
+SDK 0.6.0 adds helpers for connection-backed `lookups`. Each needs `plugin-v3`,
 `http` and one `choices:<field>` manifest entry per route on Wormation
 0.62.0+. Existing `lookup:<profile>:<field>[:<parent>]` entries stay intact.
 SDK 0.7.0 adds bracketed parameters and scoped alternatives on Wormation
 0.67.0+. Use one `choices:<key>` per alternative, including routes that
 share a target. Check denial after changing connection or store.
+Public lookups require Wormation 0.71.0+ throughout. Use a fixed
+`publicHost` and `choices:<field>` on an unbound kind. With SDK 0.9.0
+write the form directly and validate it with a compatible packer. SDK
+0.10.0 adds helper validation without changing either WIT world.
 After replacing a local or Git dependency with a registry pin, rebuild and
 record the new component and bundle digests even when the WIT is identical.
 

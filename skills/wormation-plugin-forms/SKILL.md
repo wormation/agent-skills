@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-forms
-description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings, searchable or dependent choices, scoped service lookups, bracketed paging parameters and new widgets.
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings, searchable or dependent choices, credential-free public ID pickers, scoped service lookups, bracketed paging parameters and new widgets.
 license: MIT
 ---
 
@@ -37,7 +37,7 @@ this reading and keyboard order in the sidebar and expanded inspector:
 Skip unused steps. Declare the credential binding in the manifest. The
 editor places one host-managed picker first, even when several credential
 types are allowed or the host appends the picker to the raw descriptor.
-An unbound kind has no picker. Never add `credential` to the guest schema.
+An unbound kind has no connection picker. Never add `credential` to the guest schema.
 Preserve the relative order of existing guest fields and keep the selected
 connection when the user changes operation.
 
@@ -58,7 +58,10 @@ connection when the user changes operation.
 
 ## Choose the fields
 
-SDK 0.9.0 is current. Four-parent lookups require Wormation 0.68.0+.
+SDK 0.10.0 is current. Four-parent lookups require Wormation 0.68.0+.
+For public IDs use `publicHost` on an unbound kind with Wormation 0.71.0+
+throughout. SDK 0.10.0 validates these declarations. See the public GET
+example in [choices and lookups](references/choices-and-lookups.md).
 Check the lockfile first. The optional `forms` helpers
 work in both worlds since 0.3.0. Searchable and dependent choices and built-in
 lookup helpers arrived in 0.4.0. For a service-specific picker, SDK 0.6.0 adds

@@ -63,6 +63,13 @@ credential binding, the editor shows one connection picker first, followed by
 Resource, Operation, required inputs and optional settings. Declare the binding
 in the manifest and leave `credential` out of the guest's `fields` array.
 
+**Look up public IDs without a connection.** On Wormation 0.71.0+ an
+unbound node can offer a [public GET picker](skills/wormation-plugin-forms/references/choices-and-lookups.md#public-get-wormation-071).
+Approve the fixed host and each `choices:<field>` separately. A download
+node can keep its existing workflow capabilities. Pin both CI and the release
+workflow to [plugin-release-action v1.19.0](https://github.com/wormation/plugin-release-action/commit/85dab881972db474a724ce38aeda5d3b01df4ad2)
+for the Wormation 0.71.0 packer and independent verifier.
+
 **Return API data directly.** Follow HTTP Request v2 for new HTTP integrations:
 an order is one item with `{{ $json.id }}`, and a top-level list of orders
 produces one item per order. The guest [maps the response to items](skills/wormation-plugin-development/SKILL.md#return-http-responses-as-items).
@@ -91,7 +98,8 @@ is a separate operator task. See the [installation reference](https://docs.worma
   can use every capability supported by that host and receives the access its manifest declares without
   a review, so link only projects you trust. Older releases reject file transfers,
   approvals, message replies, lookups, protected requests and shared providers.
-  Private addresses follow the tenant network allowlist.
+  Private addresses follow the tenant network allowlist for workflow requests.
+  Public lookups always reject private destinations.
   Rebuild with `sh build.sh` to refresh the linked node. Release builds do not
   support links.
 
@@ -138,7 +146,12 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.9.0
+## Use SDK 0.10.0
+
+[SDK 0.10.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.10.0)
+validates public lookups in the Rust, JavaScript and Python form helpers.
+Use protocol 0.3.0 and upgrade the packer, CI verifier, server, editor and
+all workers to Wormation 0.71.0+ before installing a plugin with public lookups.
 
 [SDK 0.9.0](https://github.com/wormation/plugin-sdk/tree/v0.9.0) accepts
 `token_path` for OAuth client credentials. Use it for self-hosted services that
@@ -172,9 +185,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.9.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.9.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.9.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.10.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.10.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.10.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

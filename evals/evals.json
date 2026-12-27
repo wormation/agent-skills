@@ -458,6 +458,19 @@
         "Requires protocol 0.3.0, Wormation 0.67.0+ across build and runtime, http and a choices grant for each route key.",
         "Keeps manual entry available and tests page two, stale results and revoking one grant independently."
       ]
+    },
+    {
+      "id": 40,
+      "prompt": "We use SDK 0.9.0 and Wormation 0.71.0. Our download-only node has no account. GET https://feeds.example/entries returns {\"data\":{\"a\":{\"id\":\"7\",\"title\":\"News\"}}}. Can we pick a title and still paste an ID? Show the form, permissions and CI checks. What if the list grows to 5 MiB? Advice only.",
+      "expected_output": "A public, fixed-host ID picker with least privilege and an explicit size limit.",
+      "files": [],
+      "assertions": [
+        "Uses protocol 0.3.0 and raw JSON on SDK 0.9.0 with publicHost feeds.example, path /entries, items /data, mapValues true, label /title and value /id.",
+        "Requests the fixed host and choices:id alongside binary-download without adding a credential or workflow http.",
+        "Keeps manual input on denial, requests only on explicit search and filters locally.",
+        "Explains the 2 MiB default and why the download-only kind cannot opt into 10 MiB without batched HTTP.",
+        "Requires Wormation 0.71.0+ on the packer, independent verifier, server, editor and all workers."
+      ]
     }
   ]
 }

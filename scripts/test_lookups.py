@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.9.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.10.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
@@ -27,7 +27,7 @@ def documented_form(heading):
 
 class ServiceLookups(unittest.TestCase):
     def setUp(self):
-        self.form = documented_form("Service-specific GET")
+        self.form = documented_form("Connection-backed GET")
         self.row = {"kind": "shop.entries", "schema": self.form, "requires": ["http"],
                     "automatic-retry": False}
         self.plugin = SimpleNamespace(v3=True)
@@ -46,6 +46,50 @@ class ServiceLookups(unittest.TestCase):
         requirements.remove("choices:id")
         self.assertEqual(list(lab.manifest_problems(self.plugin, [self.row], manifest)),
                          ["shop.entries: add choices:id to requires"])
+
+    def test_public_download_picker_does_not_grant_http(self):
+        form = documented_form("Public GET")
+        self.assertEqual(forms.with_lookup({"fields": form["fields"]}, "id", form["lookups"]["id"]), form)
+        row = {**self.row, "schema": form, "requires": ["binary-download"]}
+        self.assertEqual(lab.requirements(row), ["binary-download", "choices:id"])
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.toml"
+            path.write_text('hosts = ["feeds.example"]\n')
+            lab.write_manifest(path, self.plugin, [row])
+            manifest = tomllib.loads(path.read_text())
+        self.assertEqual(list(lab.manifest_problems(self.plugin, [row], manifest)), [])
+        for change in ({"hosts": []}, {"http_credential": True}, {"tenant_hosts": True},
+                       {"hosts_from_credentials": True}, {"requires_provider": {}},
+                       {"credential_bindings": [{"kinds": [row["kind"]]}]}):
+            self.assertTrue(list(lab.manifest_problems(self.plugin, [row], {**manifest, **change})))
+
+    def test_public_map_size_requires_batched_http(self):
+        form = documented_form("Public GET")
+        form["lookups"]["id"]["bodyMiB"] = 10
+        with self.assertRaises(ValueError):
+            forms.with_lookup({"fields": form["fields"]}, "id", form["lookups"]["id"])
+        row = {**self.row, "schema": form, "inputs": ["main"], "requires": ["batch", "http"]}
+        with self.assertRaises(lab.Problem):
+            lab.requirements(row)
+        form["httpBodyMiB"] = 10
+        self.assertEqual(forms.with_lookup({"fields": form["fields"], "httpBodyMiB": 10},
+                                           "id", form["lookups"]["id"]), form)
+        self.assertEqual(lab.requirements(row), ["batch", "choices:id", "http", "http-body-10m"])
+        del form["lookups"]["id"]["mapValues"]
+        with self.assertRaises(lab.Problem):
+            lab.requirements(row)
+
+    def test_public_route_rejections(self):
+        form = documented_form("Public GET")
+        route = form["lookups"]["id"]
+        for change in ({"publicHost": "127.0.0.1"}, {"publicHost": "feeds.example:443"},
+                       {"publicHost": "*.example"}, {"mapValues": False}, {"items": "/data/rows"},
+                       {"connection": "token"}, {"search": "q"}, {"page": {}}, {"headers": {}}):
+            with self.subTest(change=change), self.assertRaises(lab.Problem):
+                lab.requirements({**self.row, "schema": {**form, "lookups": {"id": {**route, **change}}}})
+        for second in (self.form["lookups"]["id"], {**route, "publicHost": "other.example"}):
+            with self.assertRaises(lab.Problem):
+                lab.requirements({**self.row, "schema": {**self.form, "lookups": {"id": route, "project": second}}})
 
     def test_four_parents_share_one_grant(self):
         names = ["owner", "repository", "pull", "review", "extra", "comment"]

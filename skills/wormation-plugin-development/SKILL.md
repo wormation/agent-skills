@@ -38,6 +38,9 @@ guest code, read the starter in your language first: `assets/starters/`.
   unknown. Check the service first.
 - **Put the credential picker before all configuration fields.** The host adds
   it for bound kinds. Leave `credential` out of the guest's `fields`.
+- **Keep public ID lookups credential-free.** On Wormation 0.71.0+ use
+  `publicHost` and `choices:<field>` on an unbound kind. A picker alone
+  needs no workflow `http` capability. Keep manual IDs and expressions usable.
 - **Check versions everywhere the package is read:** local CLI, CI packer, CI
   verifier, server and all workers. Each must support every feature used.
 - **Keep installed versions available to pinned flows.** Never reuse a version.
@@ -62,7 +65,7 @@ Get this green before changing anything. Then edit `src/lib.rs`, `guest.js` or
 [plugin-hello-python](https://github.com/wormation/plugin-hello-python). It
 includes CI and release workflows. Rename `id`, `kinds`, `display_name` and the
 Cargo package, replace the greeting checks in `check.py`, set your own Git remote
-and update the SDK to 0.9.0. Its `check.py`, `README.md`, `justfile` and assets
+and update the SDK to 0.10.0. Its `check.py`, `README.md`, `justfile` and assets
 describe the greeting demo; adapt or remove them. For an API call without protocol
 0.3.0, also copy `scripts/plugin_lab.py`, script its replies and reject more than
 16 requests before sending the first. Without repository access use the

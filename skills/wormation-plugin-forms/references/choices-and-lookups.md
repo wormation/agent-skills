@@ -1,8 +1,7 @@
 # Searchable, dependent and remote choices
 
-For long selects and values from a connected service. SDK 0.4.0 added
-searchable choices, dependent choices and built-in lookup helpers. Dependent
-choices and built-in lookups need protocol 0.3.0 and Wormation 0.53+.
+SDK 0.4.0 added searchable choices, dependent choices and built-in lookup
+helpers. The last two need protocol 0.3.0 and Wormation 0.53+.
 
 ## Pick the smallest option
 
@@ -11,8 +10,9 @@ choices and built-in lookups need protocol 0.3.0 and Wormation 0.53+.
 | Find an option in a long list | `searchable` | None; older editors show a plain select |
 | Options that depend on another select | `dependsOn` and `parents` | `dependent-choices` |
 | Values from a built-in profile | `lookup` | `lookup:<profile>:<field>[:<parent>]` |
-| One service GET per field (0.62+) | `lookups` keyed by field | `http`, `choices:<field>` |
+| One connection GET per field (0.62+) | `lookups` keyed by field | `http`, `choices:<field>` |
 | GET routes by connection and operation (0.67+) | `lookups` keyed by route | `http`, `choices:<key>` per route |
+| Public GET on an unbound kind (0.71+) | `lookups` keyed by string field, one fixed `publicHost` | `choices:<field>` per route |
 | Any other live data | A text field with help | None |
 
 ## Search operations locally
@@ -64,7 +64,7 @@ An option takes up to eight aliases of 64 UTF-8 bytes each. Set
 `confirmationFor: "operation"` on a confirmation field to clear it when the
 operation changes. Check the action and its confirmation again in the guest.
 
-## Look up values with a connection
+## Worker lookups
 
 ### Built-in profiles
 
@@ -78,12 +78,9 @@ in the protocol 0.3.0 manifest. `labels` and `labelIds` use the same parent.
 Forgejo profiles use a saved `forgejoApi` account; the `projects` example
 uses an origin-bound HTTP Bearer account and `/api/projects`.
 
-Require separate per-field grants. The installed host resolves the GET,
-credential and projection in a worker. For MCP, obtain fresh consent for
-`lookup_plugin_choices`. Keep manual entry available, and preserve
-saved values and expression mappings when a lookup is denied. Test
-denial, paging, a stale reply after changing the parent and zero calls on
-reopen. Never send a caller-defined endpoint or secret to the picker.
+Grant each field separately. The worker resolves the GET, credential and projection.
+Test paging and preserve saved values, expressions and manual entry on denial.
+Never send a caller-defined endpoint or secret to the picker.
 
 | Profile | Parent | Value |
 |---|---|---|
@@ -91,10 +88,8 @@ reopen. Never send a caller-defined endpoint or secret to the picker.
 | `branches`, `labels`, `labelIds` | Repository field, declared earlier | Branch name, label name or decimal ID |
 | `projects` | None | `id` from `/api/projects` |
 
-These profiles need `http` and `http_credential = true` and cannot use a
-plugin-defined credential binding. Other profiles are rejected. From
-Wormation 0.61 a development link can use these profiles without grants. On older hosts
-test them with an installed package.
+These profiles require `http` and `http_credential = true`, and exclude plugin-defined bindings.
+Development links support them without grants from Wormation 0.61. Test older hosts with installed packages.
 
 ### Scoped GET alternatives (SDK 0.7.0, Wormation 0.67+)
 
@@ -139,11 +134,9 @@ built-in profiles. Keep manual SKU entry available without either grant.
   Across query, search and paging, reject duplicates and nested conflicts
   such as `page` with `page[size]`. Test page two and cross-store rejection.
 
-### Service-specific GET (Wormation 0.62+)
+### Connection-backed GET (Wormation 0.62+)
 
-Use protocol 0.3.0. Check the packer, CI verifier, server, editor and every
-worker for Wormation 0.62.0+. Keep an editable string field. For example,
-the user selects an entry by title and the draft stores its ID:
+Use protocol 0.3.0 and Wormation 0.62.0+ throughout. Pick by title and store the ID:
 
 ```json
 {"fields":[{"name":"project","type":"string","label":"Project"},
@@ -162,22 +155,16 @@ object under `lookups.id` as `route`. Keep the returned form for each call:
 | JavaScript (`@wormation/plugin-sdk/forms` as `f`) | `const checked = f.withLookup(form, "id", route);` |
 | Python (`from wormation_plugin_sdk import forms`) | `checked = forms.with_lookup(form, "id", route)` |
 
-Each call validates the entire form. For a large Rust form, build and compare
-the checked form in a native test, then serialize the same schema once in the
-guest to conserve descriptor fuel. SDK 0.5.0 users can write the JSON directly
-and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.9.0/fixtures/declared-lookups.json).
+Validate large forms in native tests, then serialize once to save descriptor fuel.
+For older SDKs check raw JSON with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.10.0/fixtures/declared-lookups.json).
 
-Declare `http` in the guest and include `http` and `choices:id` in the
-kind's manifest `requires`. For a plain route the key is the field name.
-Never put both `lookup` and `lookups` on the same target. Use a bound plugin
-bearer, header, Basic or OAuth client credentials account, or set
-`http_credential = true` for native HTTP Bearer, Header or Basic.
+Use `http` in the guest and `http`, `choices:id` in the manifest. Avoid overlapping profiles.
+Bind bearer, header, Basic or OAuth client credentials, or enable `http_credential` for native HTTP.
 
-Each explicit action makes one worker GET under the saved connection's base
-URL. Use at most four distinct earlier string/select parents with literal
-values. Count selectors and optional inputs, even when omitted. A fourth
-parent needs SDK 0.8.0 and Wormation 0.68+ for the packer, verifier, server,
-editor and all live workers. Keep to three on older versions.
+Each action sends one GET under the saved connection's base URL. Count earlier
+literal string/select parents, selectors and optional inputs even when omitted.
+Use up to three distinct parents, or four with SDK 0.8.0 and Wormation 0.68+
+on the packer, verifier, server, editor and all live workers.
 Keep paths relative to the service, starting with `/`. Use `query` for
 parameters. Allow at most eight parameter names including search and paging,
 256 bytes per path or pointer, 16 lookups including profiles and 32 KiB per form.
@@ -186,14 +173,28 @@ For nested lists use `within: {"match":"/id","field":"project","items":"/entries
 For cursor paging use `page: {"cursor":"after","next":"/next"}`. Pages hold
 up to 25 rows. Without paging, narrow the search after 100 matches.
 
+### Public GET (Wormation 0.71+)
+
+Use protocol 0.3.0, an unbound kind and one fixed DNS name from `hosts`.
+Use the SDK 0.10.0 lookup helpers or raw JSON on 0.9.0. Request `choices:id` separately; no `http` is needed.
+
+```json
+{"fields":[{"name":"id","label":"Entry","type":"string"}],
+ "lookups":{"id":{"publicHost":"feeds.example","path":"/entries",
+ "items":"/data","mapValues":true,"label":["/title"],"value":"/id"}}}
+```
+Use `mapValues` only for a top-level keyed object. Omit it for arrays.
+One explicit GET uses public HTTPS and filters locally. Omit paging, remote search and connection options.
+Default to 2 MiB. Only a public map on a form with `httpBodyMiB: 10` can opt in to `bodyMiB: 10`.
+That requires batched `http`. For download-only kinds choose a smaller endpoint or keep manual input.
+
 Review each installed version's routes and projections in **Manage capabilities**.
 Development links trust the manifest. Test missing or templated parents,
 stale replies, revoked grants, manual IDs and expression mappings. Opening
 or saving a draft must issue zero requests. For MCP, check `lookupParents`
-and consent to `lookup_plugin_choices` before calling it.
+and consent to `lookup_plugin_choices`. Omit `credential_id` only for `lookupPublicHost`.
 
-Keep manual entry for POST, multiple requests, special headers, secret URLs,
-protected HTTP, shared providers, JSON fields and multi-select. Never use a
-route with side effects or secret output. Keep the existing five profiles.
+Use manual entry for POST, multiple requests, special headers, secret URLs, protected HTTP,
+shared providers, JSON fields and multi-select. Exclude side effects and secret output.
 
 [Lookup reference](https://docs.wormation.com/wormation/latest/marketplace/plugins.html#_look_up_a_value_with_a_saved_connection)

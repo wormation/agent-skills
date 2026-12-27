@@ -91,10 +91,10 @@ those in a test tenant and report them as open. From Wormation 0.61 a developmen
 link also runs transfers, approvals and protected requests, but not the grants.
 
 For service lookups, `manifest` derives one `choices:<key>` per `lookups`
-entry. Two keys targeting `sku` need two grants. Run the SDK's full schema
-check and `plugin pack` to validate the routes. The lab never performs the
-worker GET. On an installed package, test selection with a saved connection,
-denial after revocation and manual fallback (Wormation 0.62+).
+entry. Two keys targeting `sku` need two grants. Validate the routes with
+`plugin pack` and a compatible SDK. The lab never performs the worker GET.
+Test connection lookups with a saved connection and public lookups without
+one. Check denial after revocation and manual fallback in both cases.
 
 For scoped routes or bracketed parameters use Wormation 0.67+ throughout.
 For four distinct parents use SDK 0.8.0 and Wormation 0.68+ throughout.

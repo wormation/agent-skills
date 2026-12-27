@@ -1,7 +1,7 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.70.0. Older hosts reject unknown values. A declared lookup
+Wormation 0.71.0. Older hosts reject unknown values. A declared lookup
 with four distinct parents requires 0.68.0+ across the toolchain and fleet.
 An OAuth type with `token_path` needs no value here, but 0.70.0+ throughout.
 
@@ -14,7 +14,7 @@ in the config schema and must appear in the manifest only.
 - **Since**: first release that accepts it. Upgrade the packer, CI verifier,
   server and all workers.
 - **Grant**: an administrator approves it separately for each installed kind.
-  Network access also needs an approved destination and account.
+  Network access needs an approved destination. Only bound kinds need an account.
 - **Dev link**: usable without grants on the listed server and worker versions.
   When only the link is unsupported, test an installed package on a host that
   meets **Since**. A 0.61 host cannot load `choices:<field>` by either method.
@@ -51,6 +51,7 @@ in the config schema and must appear in the manifest only.
 | `dependent-choices` | `dependsOn` on a select | — | 0.53 | No | Yes |
 | `lookup:<profile>:<field>[:<parent>]` | `lookup`, `lookupParent` on a string field | `http`, `http_credential = true`, no plugin-defined binding | 0.53 | Yes | 0.61+ |
 | `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth client credentials or native HTTP; no shared provider, secret URL, protected HTTP or second lookup on that field | 0.62 | Yes | 0.62+ |
+| `choices:<field>` | `lookups` with `publicHost` | One fixed DNS host, unbound kind, no workflow `http` required for choices. `bodyMiB: 10` needs `mapValues: true` and `http-body-10m`. | 0.71 | Yes | 0.71+ |
 | `choices:<key>` | Scoped `lookups` with `target`, `connection`, `when` | `http`, bound connection, disjoint selectors and a separate grant per route. Bracketed parameters also require 0.67+. | 0.67 | Yes | 0.67+ |
 | `callback-trigger` | `callbackTrigger` | Nothing else: no inputs, one `main` output, no credential, `automatic_retry = false` | 0.61 | Yes | 0.61+ |
 

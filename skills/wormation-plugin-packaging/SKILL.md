@@ -50,7 +50,12 @@ Run `wasm-tools component wit plugin.wasm` and compare the export:
 
 Changing the manifest cannot change the component. Rebuild instead. If the project
 or the installed `wormation-plugin-development` skill has `plugin_lab.py`, run
-`uv run plugin_lab.py manifest` to list mismatches and add `--write` to fix them.
+`uv run plugin_lab.py manifest` to list mismatches and add `--write` to update
+kinds, protocol and execution policies. Review hosts and bindings manually.
+
+For `publicHost`, require Wormation 0.71.0+ on the packer, independent
+verifier, server, editor and all workers. Check the fixed host, unbound kind
+and individual `choices:<field>` grants. Keep manual input available.
 
 ## Build a tenant package
 
