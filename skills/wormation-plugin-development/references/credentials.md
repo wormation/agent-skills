@@ -148,8 +148,8 @@ the Service URL, including its base path. Leave out `origin`, set
 `hosts_from_credentials` or `tenant_hosts`, and use `service_url.path = true`
 if the API has a base path. Approving the destination covers the token request,
 so list no token host. Never ask users to paste a short-lived token or a
-separate token URL. This needs a Wormation version newer than 0.69.0 on the
-packer, verifier, server and all workers.
+separate token URL. This needs Wormation 0.70.0+ on the packer,
+verifier, server and all workers, and SDK 0.9.0 for the helpers.
 
 A type has one strategy. To offer several connections on one node, for example
 a token type and an OAuth type, add one `[[credential_bindings]]` entry per type

@@ -15,7 +15,8 @@ the package ID, version, kinds, icons and execution policy in the manifest.
   `header` preset uses the `value` role (default field `api_key`). Bindings
   default to required and `expose` defaults to false. Add host policy separately:
   exact `hosts` for a fixed `origin`, or `tenant_hosts` / `hosts_from_credentials`
-  for `service_url`. Include any OAuth token host. Keep `http_credential` off.
+  for `service_url`. Include any OAuth token host. A
+  `token_path` needs none, because it follows `service_url`. Keep `http_credential` off.
 - **Provider-owned account:** `provider` builds the consumer fragment in the next section.
   Keep the provider's credential definitions and destination policy out of
   the consumer source manifest.

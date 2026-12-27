@@ -165,7 +165,7 @@ object under `lookups.id` as `route`. Keep the returned form for each call:
 Each call validates the entire form. For a large Rust form, build and compare
 the checked form in a native test, then serialize the same schema once in the
 guest to conserve descriptor fuel. SDK 0.5.0 users can write the JSON directly
-and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.8.0/fixtures/declared-lookups.json).
+and check with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.9.0/fixtures/declared-lookups.json).
 
 Declare `http` in the guest and include `http` and `choices:id` in the
 kind's manifest `requires`. For a plain route the key is the field name.

@@ -138,7 +138,12 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.8.0
+## Use SDK 0.9.0
+
+[SDK 0.9.0](https://github.com/wormation/plugin-sdk/tree/v0.9.0) accepts
+`token_path` for OAuth client credentials. Use it for self-hosted services that
+issue their own tokens. Upgrade the packer, CI verifier, server and all workers
+to Wormation 0.70.0+ first.
 
 [SDK 0.8.0](https://github.com/wormation/plugin-sdk/tree/v0.8.0) supports
 four distinct earlier fields for one lookup. For example, a review comment
@@ -167,9 +172,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.8.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.8.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.8.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.9.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.9.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.9.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

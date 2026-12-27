@@ -58,7 +58,7 @@ connection when the user changes operation.
 
 ## Choose the fields
 
-SDK 0.8.0 is current. Four-parent lookups require Wormation 0.68.0+.
+SDK 0.9.0 is current. Four-parent lookups require Wormation 0.68.0+.
 Check the lockfile first. The optional `forms` helpers
 work in both worlds since 0.3.0. Searchable and dependent choices and built-in
 lookup helpers arrived in 0.4.0. For a service-specific picker, SDK 0.6.0 adds

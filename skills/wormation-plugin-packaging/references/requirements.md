@@ -1,8 +1,9 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.68.0. Older hosts reject unknown values. A declared lookup
+Wormation 0.70.0. Older hosts reject unknown values. A declared lookup
 with four distinct parents requires 0.68.0+ across the toolchain and fleet.
+An OAuth type with `token_path` needs no value here, but 0.70.0+ throughout.
 
 The manifest must equal what the host derives from the component.
 `plugin_lab.py manifest --write` from `wormation-plugin-development` sets it, except

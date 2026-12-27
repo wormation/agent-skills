@@ -37,12 +37,13 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@d1ae6059f10ea08b91a55dbc2f27c4ee709c9b37 # Wormation 0.68.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58 # Wormation 0.70.0
 ```
 
 Use the same reviewed commit for the standalone CI action and the reusable
-release workflow. [This revision](https://github.com/wormation/plugin-release-action/commit/d1ae6059f10ea08b91a55dbc2f27c4ee709c9b37)
-uses Wormation 0.68.0 for packing and independent verification, including
+release workflow. [This revision](https://github.com/wormation/plugin-release-action/commit/b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58)
+uses Wormation 0.70.0 for packing and independent verification, including
+`token_path` for OAuth types,
 scoped `choices:<key>` routes and up to four distinct parents per lookup.
 The moving `v1` alias can lag behind a release. The workflow
 runs `sh build.sh` and `python3 check.py`, packs, verifies and publishes.

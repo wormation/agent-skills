@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.8.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.9.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
