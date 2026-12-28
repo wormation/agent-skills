@@ -25,8 +25,8 @@ with its descriptor and schema. A 0.27 CLI cannot verify this world. Use a CLI
 that supports every listed requirement.
 
 Check cluster activation separately from packing. A declaration does not
-grant access: test the destination, credential and each `binary-download`,
-`binary-upload` or `approval` grant for the installed qualified kind. Verify
+grant access: test the destination, credential and each `binary-download`
+or `binary-upload` grant for the installed qualified kind. Verify
 revocation with a queued run. Keep compatible workers for pinned runs.
 
 On Wormation 0.53+, schema `"uploadFormats":["form-data","raw"]` requires
@@ -42,7 +42,7 @@ so it does not test the grants.
 For a public lookup check `publicHost` against fixed hosts, the lack of
 credentials and the individual `choices:<field>` grant. Verify the size
 limit and private-address denial. Require Wormation 0.71.0+ throughout,
-including the independent verifier. Release action v1.19.0 uses 0.71.0.
+including the independent verifier. Release action v1.20.0 uses 0.73.0.
 Test the 2 MiB default. Only a public map on a kind with `http-body-10m`
 can request `bodyMiB: 10`. Verify that a download-only kind keeps its grants.
 
@@ -54,7 +54,7 @@ Check the local packer, CI build and independent verifier, editor, server and
 every worker. Plain connection routes need Wormation 0.62.0+. Scoped routes
 or bracketed parameter names require 0.67.0+, even for a single route.
 Four distinct parents require 0.68.0+, including optional parents. For public
-and connection routes pin both jobs to the reviewed [plugin-release-action v1.19.0 commit](https://github.com/wormation/plugin-release-action/commit/85dab881972db474a724ce38aeda5d3b01df4ad2)
+and connection routes pin both jobs to the reviewed [plugin-release-action v1.20.0 commit](https://github.com/wormation/plugin-release-action/commit/f3bf2f977006d96d78c57eaafedcf94085103014)
 or verify that a successor meets the same minimum.
 
 Have the operator review the route, projection and any selected account for each

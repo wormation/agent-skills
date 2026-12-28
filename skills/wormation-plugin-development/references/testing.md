@@ -2,6 +2,9 @@
 
 `plugin test` has no network access. `plugin_lab.py` runs the compiled component
 with scripted API replies and the execution limits of a Wormation 0.62.0 host. It needs `uv`.
+It also simulates the opt-in execution metadata introduced in 0.73.0.
+Supply the normalized origin the worker would return, or omit it to
+test a missing or invalid public URL. Use a real worker to test URL validation.
 
 ## Commands
 
@@ -45,6 +48,7 @@ cases = [{
 | `credential` | Simulates a saved account: `origin`, optional `header`, and `connection` for exposed fields |
 | `continue_on_item_errors` | The user chose to continue on item errors |
 | `rendered` | `{"field": [value per item]}` for expressions other than `$json` paths and `$itemIndex` |
+| `execution` | Mock metadata, for example `{"adminUiUrl":"https://ui.example","manual":false,"timezone":"Europe/Berlin"}`. Defaults to a null origin, manual run and UTC. |
 | `now_ms` | Fixed time for `clock` |
 | `expect` | `items` or `output` by port, `origins`, `item_errors`, `error`, `requests`, `suspend` |
 
@@ -86,9 +90,9 @@ expected reply and keep it below 70% fuel.
 `plugin test` cannot run a kind that requires a credential; the lab can.
 
 The lab does not cover grants, the credential picker, the editor form, redaction,
-real TLS, the time limit, file transfers, approvals, or protected requests. Test
+real TLS, the time limit, file transfers or protected requests. Test
 those in a test tenant and report them as open. From Wormation 0.61 a development
-link also runs transfers, approvals and protected requests, but not the grants.
+link also runs transfers and protected requests, but not the grants.
 
 For service lookups, `manifest` derives one `choices:<key>` per `lookups`
 entry. Two keys targeting `sku` need two grants. Validate the routes with

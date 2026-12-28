@@ -32,9 +32,8 @@ empty strings. A missing setting may use a literal or `{{ $json.title }}`
 default. Test omission, explicit empty, a missing property and index 15 in
 a second batch window. Never evaluate guest-supplied expression strings.
 
-Keep credential selectors, `approvalNodeId` and `channelId` fixed. For an
-approval notification, require a dedicated credential binding and let the
-host substitute the channel in the reviewed path. Keep webhook URLs and bot
+Keep credential selectors and `channelId` fixed. For a review link, get the
+public origin from execution metadata and the run ID from context. Keep webhook URLs and bot
 tokens in secret credential fields, never in the form or its defaults.
 
 ## Accept JSON with expressions inside

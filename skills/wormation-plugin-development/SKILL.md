@@ -25,7 +25,7 @@ guest code, read the starter in your language first: `assets/starters/`.
 | [http-and-items.md](references/http-and-items.md) | Calling an API, paging, or bodies over 2 MiB |
 | [credentials.md](references/credentials.md) | The node needs an account, OAuth or a configurable destination |
 | [file-transfers.md](references/file-transfers.md) | Uploading or downloading files |
-| [protected-and-interactive.md](references/protected-and-interactive.md) | Sending stored secrets, receiving issued tokens, asking for an approval or waiting for a Discord reply |
+| [protected-and-interactive.md](references/protected-and-interactive.md) | Sending stored secrets, receiving issued tokens or linking to an approval |
 | [callback-triggers.md](references/callback-triggers.md) | An external service should start a flow |
 | [palette-and-icons.md](references/palette-and-icons.md) | Choosing a category, adding an icon or a repository topic |
 | [telemetry.md](references/telemetry.md) | Tracing a plugin |
@@ -65,7 +65,7 @@ Get this green before changing anything. Then edit `src/lib.rs`, `guest.js` or
 [plugin-hello-python](https://github.com/wormation/plugin-hello-python). It
 includes CI and release workflows. Rename `id`, `kinds`, `display_name` and the
 Cargo package, replace the greeting checks in `check.py`, set your own Git remote
-and update the SDK to 0.10.0. Its `check.py`, `README.md`, `justfile` and assets
+and update the SDK to 0.11.0. Its `check.py`, `README.md`, `justfile` and assets
 describe the greeting demo; adapt or remove them. For an API call without protocol
 0.3.0, also copy `scripts/plugin_lab.py`, script its replies and reject more than
 16 requests before sending the first. Without repository access use the

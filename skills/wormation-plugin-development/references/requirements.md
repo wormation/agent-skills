@@ -1,7 +1,7 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.71.0. Older hosts reject unknown values. A declared lookup
+Wormation 0.73.0, which removed `approval` and `signed-response`. A declared lookup
 with four distinct parents requires 0.68.0+ across the toolchain and fleet.
 An OAuth type with `token_path` needs no value here, but 0.70.0+ throughout.
 
@@ -29,7 +29,6 @@ in the config schema and must appear in the manifest only.
 | `batch` | Single `main` input | 0.28 | No | Yes |
 | `binary-download` | No `batch` | 0.28 | Yes | 0.61+ |
 | `binary-upload` | No `batch`, `automatic_retry = false` | 0.28 | Yes | 0.61+ |
-| `approval` | Only with `clock` or `expressions`, `automatic_retry = false`, one approval credential | 0.28 | Yes | 0.61+ |
 
 ## Schema properties
 
@@ -38,6 +37,7 @@ in the config schema and must appear in the manifest only.
 | `paged-reads` | `pagedReads: true` | `batch`, `http` | 0.29 | No | Yes |
 | `extended-pages` | `pageLimit: 100` | `paged-reads` | 0.30 | No | Yes |
 | `random-hex` | `randomHex: true` | `batch`, `expressions` | 0.30 | No | Yes |
+| `execution-metadata` | `executionMetadata: true` | `expressions` | 0.73 | No | Yes |
 | `http-body-10m` | `httpBodyMiB: 10` | `batch`, `http` | 0.31 | No | Yes |
 | `required-http-credential` | `requiredHttpCredential: true` | `http`, manifest `http_credential = true` | 0.31 | No | Yes |
 | `github-api` | `forgeCredential: "githubApi"` | `required-http-credential` | 0.33 | Yes | 0.61+ |
@@ -45,7 +45,6 @@ in the config schema and must appear in the manifest only.
 | `forgejo-api` | `forgeCredential: "forgejoApi"` | `required-http-credential` | 0.33 | Yes | 0.61+ |
 | `http-alternative` | `httpAlternative: true` | `http`, no transfers, required authorization-code bindings from one pinned provider at one origin | 0.33 | Yes | 0.61+ |
 | `download-envelope` | `downloadEnvelope: true` | `binary-download` | 0.33 | No | 0.61+ |
-| `signed-response` | `signedResponse: true` | `http`, `expressions`, no `batch`, `automatic_retry = false`, Discord bot credential | 0.34 | Yes | 0.61+ |
 | `binary-upload-form-data` | `uploadFormats` contains `form-data` | `binary-upload` | 0.53 | Yes | 0.61+ |
 | `binary-upload-raw` | `uploadFormats` contains `raw` | `binary-upload` | 0.53 | Yes | 0.61+ |
 | `dependent-choices` | `dependsOn` on a select | — | 0.53 | No | Yes |

@@ -31,7 +31,7 @@ requires = ["expressions", "http", "batch"]
 
 Schema properties such as `pagedReads` add further manifest requirements. Leave
 those out of the descriptor's `requires`, which only knows `clock`,
-`expressions`, `http`, `batch`, `binary-download`, `binary-upload` and `approval`.
+`expressions`, `http`, `batch`, `binary-download` and `binary-upload` on current hosts.
 
 ## Return outcomes
 
@@ -57,13 +57,20 @@ Then return ordered item failures (`tag: "failure"`) with their original sources
 - Run a preflight only at offset 0 and keep its result in instance memory.
   Empty input allows one preflight and no item requests.
 - Budget one further request per item. The host rejects more than 1,024 items.
-- Batches cannot contain file transfers, approvals or message waits.
+- Batches cannot contain file transfers.
 
 ## Render expressions
 
 Declare `expressions`. Call `render(field, source)` with a declared field name
 and the original source. Decode the returned JSON once. Sources outside the
 current window are rejected. Never evaluate expression strings in the guest.
+
+For links back to Wormation on 0.73.0+, set `executionMetadata: true`
+in the schema, declare `expressions` and add `execution-metadata` to manifest
+requirements. `render("$execution", source)` returns JSON with `adminUiUrl`
+(public origin or null), `manual` and `timezone`. Use the run ID from context.
+Stop before sending if the address is missing. In the lab, supply a case with
+`"execution":{"adminUiUrl":"https://wormation.example"}`; also test omission.
 
 For fresh random values in a batch, set `randomHex: true` in the schema and
 require `random-hex`. Call `render("$randomHex", source)` once per input. The

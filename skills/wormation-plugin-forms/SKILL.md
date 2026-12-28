@@ -58,7 +58,7 @@ connection when the user changes operation.
 
 ## Choose the fields
 
-SDK 0.10.0 is current. Four-parent lookups require Wormation 0.68.0+.
+SDK 0.11.0 is current. Four-parent lookups require Wormation 0.68.0+.
 For public IDs use `publicHost` on an unbound kind with Wormation 0.71.0+
 throughout. SDK 0.10.0 validates these declarations. See the public GET
 example in [choices and lookups](references/choices-and-lookups.md).

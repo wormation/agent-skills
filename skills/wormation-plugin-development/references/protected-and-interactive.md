@@ -1,9 +1,9 @@
-# Protected fields, approvals and message replies
+# Protected fields and approval links
 
-Host-owned interactions for protocol 0.3.0. Each needs
+Protected requests use protocol 0.3.0. Each needs
 `automatic_retry = false` and, in an installed package, a grant per kind. Wormation
 0.61+ also runs them from a development link without grants; older hosts reject the
-link. A rebuild stops runs that wait for an answer. A linked protected action still
+link. A linked protected action still
 needs a target under **Protected HTTP bindings** below the linked directory.
 
 ## Send or receive a protected field
@@ -40,43 +40,19 @@ the binding before another attempt.
 
 ## Ask for an approval
 
-Use an isolated kind with `requires = ["approval"]`, optionally with `clock` and
-`expressions`. Bind exactly one required credential of this form:
+Wormation 0.73.0 removes `approval` and `signed-response`. Finish or cancel
+pending plugin waits before upgrading. Connect **Discord Approval Link** in
+Discord 3.1.0 to **Approval**. Select the bot and channel on the first node.
+Set the reviewer, prompt and timeout on the second. Only the authenticated
+reviewer can decide in Wormation. Connect the protected action to **approved**.
 
-```toml
-auth = { kind = "approval", value = "key", path = "/api/v10/channels/{channelId}/messages" }
-```
-
-Declare fixed `channelId` and `approvalNodeId` fields. Call `notify-approval`
-once with a message containing `{"$approval":"approve"}` and
-`{"$approval":"reject"}` as the two button IDs. The host replaces them, owns the
-callbacks and returns only the HTTP status. A notification never decides a run.
-
-## Wait for a Discord reply
-
-Since Wormation 0.34. Set `signedResponse: true` and use:
-
-```toml
-[execution."acme.ask"]
-automatic_retry = false
-requires = ["expressions", "http", "signed-response"]
-```
-
-- Do not declare `batch`. Send exactly one input item per execution.
-- Bind one required header credential named `Authorization`, with the fixed
-  origin `https://discord.com`. Its value starts with `Bot `.
-- The host reads these settings by name: `operation: "wait"`, `channelId`,
-  `responderId`, `mode` (`choice` or `text`) and `minutes` (1–10080, default 1440).
-  A `resource` field must be `message` or absent.
-- POST one message to `https://discord.com/api/v10/channels/<channelId>/messages`
-  with one row of buttons. In `choice` mode their `custom_id` values are
-  `{"$response":"yes"}` and `{"$response":"no"}`; in `text` mode use one button
-  with `{"$response":"open"}`.
-- The parsed reply body has either `until` or `item`. Suspend until `until`, or
-  emit `item` with `status` `answered` or `timedOut`.
-- On resume, make the same call. The host returns the recorded result without
-  posting again. If delivery is unknown, check the channel before retrying.
-
-There is no equivalent for other services. Use a Webhook or Approval node there.
+For another messaging plugin, read execution metadata using `render("$execution", source)`
+and append `/approvals?run=` and the URL-encoded run ID to `adminUiUrl`.
+Set `WORMATION_PUBLIC_BASE_URL` on the server and every worker, including
+development installations. Fail before sending if `adminUiUrl` is null.
+Disable automatic retries. Send one link per nonempty batch at offset zero
+and forward every input item with its original source. Test at least 16
+items and confirm resumption sends no duplicate. Check delivery before
+retrying an interrupted run.
 
 [Protected requests](https://docs.wormation.com/wormation/latest/marketplace/plugins.html)

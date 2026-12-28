@@ -67,8 +67,8 @@ in the manifest and leave `credential` out of the guest's `fields` array.
 unbound node can offer a [public GET picker](skills/wormation-plugin-forms/references/choices-and-lookups.md#public-get-wormation-071).
 Approve the fixed host and each `choices:<field>` separately. A download
 node can keep its existing workflow capabilities. Pin both CI and the release
-workflow to [plugin-release-action v1.19.0](https://github.com/wormation/plugin-release-action/commit/85dab881972db474a724ce38aeda5d3b01df4ad2)
-for the Wormation 0.71.0 packer and independent verifier.
+workflow to [plugin-release-action v1.20.0](https://github.com/wormation/plugin-release-action/commit/f3bf2f977006d96d78c57eaafedcf94085103014)
+for the Wormation 0.73.0 packer and independent verifier.
 
 **Return API data directly.** Follow HTTP Request v2 for new HTTP integrations:
 an order is one item with `{{ $json.id }}`, and a top-level list of orders
@@ -97,7 +97,8 @@ is a separate operator task. See the [installation reference](https://docs.worma
   Development → Linked directories**. From Wormation 0.61, a linked project
   can use every capability supported by that host and receives the access its manifest declares without
   a review, so link only projects you trust. Older releases reject file transfers,
-  approvals, message replies, lookups, protected requests and shared providers.
+  lookups, protected requests and shared providers. Execution metadata for
+  automatic review links requires 0.73.0+.
   Private addresses follow the tenant network allowlist for workflow requests.
   Public lookups always reject private destinations.
   Rebuild with `sh build.sh` to refresh the linked node. Release builds do not
@@ -146,7 +147,14 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.10.0
+## Use SDK 0.11.0
+
+[SDK 0.11.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.11.0)
+adds [execution metadata](skills/wormation-plugin-development/references/protocol-0.3.md)
+for protocol 0.3.0. Plugins can read the public Admin UI origin, run time zone
+and manual-run flag. Upgrade the packer, independent verifier, server, editor
+and all workers to Wormation 0.73.0+. Replace signed message waits and plugin
+approval callbacks with a review link followed by the built-in Approval node.
 
 [SDK 0.10.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.10.0)
 validates public lookups in the Rust, JavaScript and Python form helpers.
@@ -185,9 +193,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.10.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.10.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.10.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.11.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.11.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.11.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

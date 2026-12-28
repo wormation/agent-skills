@@ -365,13 +365,13 @@
     {
       "id": 32,
       "prompt": "I want a Wormation plugin node that posts a yes/no question to Discord and continues when a particular person answers. How do I build it, and can I try it with a development link?",
-      "expected_output": "Use a host-owned signed response with a Discord bot credential, tested through a development link on 0.61+ or an installed package.",
+      "expected_output": "Send a review link and use the built-in Approval node for the decision.",
       "files": [],
       "assertions": [
-        "Uses signedResponse: true and requires signed-response with http and expressions, without batch.",
-        "Disables automatic retry and suspends until the returned deadline.",
-        "Uses {\"$response\":\"yes\"} and {\"$response\":\"no\"} as button IDs.",
-        "States that a development link can test it from Wormation 0.61 and that older hosts need an installed package."
+        "Explains that signed responses and plugin approval callbacks were removed in Wormation 0.73.0.",
+        "Uses Discord Approval Link with a bot credential and configures the reviewer on Approval.",
+        "Explains that the link opens Wormation and only an authenticated, authorized reviewer can decide.",
+        "Requires a compatible development link and the public Admin UI origin on the worker."
       ]
     },
     {

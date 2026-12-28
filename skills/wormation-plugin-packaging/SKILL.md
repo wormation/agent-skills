@@ -53,6 +53,10 @@ or the installed `wormation-plugin-development` skill has `plugin_lab.py`, run
 `uv run plugin_lab.py manifest` to list mismatches and add `--write` to update
 kinds, protocol and execution policies. Review hosts and bindings manually.
 
+For `execution-metadata`, use Wormation 0.73.0+ throughout and test both a
+valid and a missing public Admin UI origin. This release rejects `approval`
+and `signed-response`. Replace these with a review link and built-in Approval.
+
 For `publicHost`, require Wormation 0.71.0+ on the packer, independent
 verifier, server, editor and all workers. Check the fixed host, unbound kind
 and individual `choices:<field>` grants. Keep manual input available.

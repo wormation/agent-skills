@@ -9,10 +9,11 @@
   uv run plugin_lab.py manifest [--write]
   uv run plugin_lab.py test cases.json [--only NAME]
 
-The component runs unchanged with the limits of a Wormation 0.62.0 host: request
+The component runs unchanged with the execution limits of a Wormation 0.62.0 host: request
 budgets, batch windows, approved hosts, body sizes, fuel, output and origins.
 Nothing touches the network. Expressions support $json paths and $itemIndex; give other
-values per item in "rendered". Case format: references/testing.md
+values per item in "rendered". Set "execution" to simulate 0.73.0 execution
+metadata. Case format: references/testing.md
 """
 import argparse
 import json
@@ -176,8 +177,8 @@ def requirements(row):
     check("batch" not in out or row["inputs"] == ["main"], "batch requires a single main input")
     check("batch" not in out or not transfers, "binary transfers cannot use batch")
     check("binary-upload" not in out or not retry, "binary-upload requires automatic retry off")
-    check("approval" not in out or (not retry and out <= {"approval", "expressions", "clock"}),
-          "approval requires an isolated kind without automatic retry")
+    check("approval" not in out and schema.get("signedResponse") is not True,
+          "Wormation 0.73 removed signed responses and approval notifications; use a review link")
     if "uploadFormats" in schema:
         formats = schema["uploadFormats"]
         check(isinstance(formats, list) and formats and "binary-upload" in out and set(formats) <= set(UPLOADS)
@@ -228,10 +229,6 @@ def requirements(row):
             out.add(f"choices:{name}")
     if any("dependsOn" in field for field in fields):
         out.add("dependent-choices")
-    if schema.get("signedResponse") is True:
-        check(not retry and row["inputs"] == ["main"] and {"http", "expressions"} <= out <= {"http", "expressions", "clock"},
-              "signedResponse needs http and expressions, no batch and no automatic retry")
-        out.add("signed-response")
     if "callbackTrigger" in schema:
         check(not retry and not row["dynamic-outputs"] and not row["inputs"] and row["outputs"] == ["main"] and not out,
               "a callback trigger needs no inputs, one main output, no capabilities and no automatic retry")
@@ -252,6 +249,10 @@ def requirements(row):
     if "pageLimit" in schema:
         check(schema["pageLimit"] == 100 and "paged-reads" in out, "pageLimit must be 100 and needs pagedReads")
         out.add("extended-pages")
+    if "executionMetadata" in schema:
+        check(schema["executionMetadata"] is True and "expressions" in out,
+              "executionMetadata must be true and requires expressions")
+        out.add("execution-metadata")
     if schema.get("randomHex") is True:
         check({"batch", "expressions"} <= out, "randomHex needs batch and expressions")
         out.add("random-hex")
@@ -407,6 +408,12 @@ class Host:
     def _render(self, name, origin):
         need("expressions" in self.requires, "missing expressions capability")
         need(self.window is None or (origin.port == "main" and origin.index in self.window), "render outside current batch")
+        if name == "$execution":
+            need("execution-metadata" in self.requires, "missing execution-metadata capability")
+            need(origin.port in self.items and origin.index < len(self.items[origin.port]), "unknown input item")
+            values = self.case.get("execution", {})
+            return {"adminUiUrl": values.get("adminUiUrl"), "manual": values.get("manual", True),
+                    "timezone": values.get("timezone", "UTC")}
         if name == "$randomHex" and "random-hex" in self.requires:
             need(self.window is not None and origin.index not in self.random_used, "random value unavailable for this input")
             self.random_used.add(origin.index)
@@ -501,9 +508,12 @@ class Host:
                 self.mismatches.append(f"request {number}: body is {json.dumps(actual)}, expected {json.dumps(step['expect_json'])}")
 
     def download(self, *_):
-        self._stop("file transfers and approvals need a development link (Wormation 0.61+) or an installed package")
+        self._stop("file transfers need a development link (Wormation 0.61+) or an installed package")
 
-    upload = notify_approval = download
+    upload = download
+
+    def notify_approval(self, *_):
+        self._stop("plugin approval notifications are no longer supported")
 
 
 def error(kind, message, index=None):

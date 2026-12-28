@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.10.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.11.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
@@ -23,6 +23,34 @@ def documented_form(heading):
     guide = SKILLS / "wormation-plugin-forms/references/choices-and-lookups.md"
     section = guide.read_text().split(f"### {heading}", 1)[1].split("\n### ", 1)[0]
     return json.loads(re.search(r"```json\n(.*?)\n```", section, re.S)[1])
+
+
+class ExecutionMetadata(unittest.TestCase):
+    def test_retired_interactions(self):
+        for caps, schema in [(["approval"], {}), (["http", "expressions"], {"signedResponse": True})]:
+            with self.assertRaises(lab.Problem):
+                lab.requirements({"kind": "test.info", "schema": schema, "inputs": ["main"],
+                                  "requires": caps, "automatic-retry": False})
+
+    def test_metadata_requires_opt_in_and_current_source(self):
+        row = {"kind": "test.info", "schema": {"executionMetadata": True},
+               "requires": [], "automatic-retry": False}
+        with self.assertRaises(lab.Problem):
+            lab.requirements(row)
+        row["requires"] = ["expressions"]
+        requires = lab.requirements(row)
+        self.assertEqual(requires, ["execution-metadata", "expressions"])
+        case = {"inputs": {"main": [{}]}, "config": {"$execution": "ignored"}}
+        host = lab.Host(case, row, {}, requires, True)
+        source = SimpleNamespace(port="main", index=0)
+        self.assertEqual(host._render("$execution", source),
+                         {"adminUiUrl": None, "manual": True, "timezone": "UTC"})
+        case["execution"] = {"adminUiUrl": "https://example.org", "secret": "ignored"}
+        self.assertEqual(host._render("$execution", source),
+                         {"adminUiUrl": "https://example.org", "manual": True, "timezone": "UTC"})
+        host.window = range(15, 30)
+        with self.assertRaises(lab.Problem):
+            host._render("$execution", source)
 
 
 class ServiceLookups(unittest.TestCase):
