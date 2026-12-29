@@ -72,8 +72,8 @@ same tenant. Provider accounts outlive the last consumer.
 
 Through Wormation 0.76.0, use a pinned provider and one fixed scope with
 explicit routes per type. The following extensions require 0.77.0+ on
-the packer, independent verifier, server, editor and all workers. The
-0.73.0 binaries in release action v1.20.0 predate these features.
+the packer, independent verifier, server, editor and all workers. Use
+release action v1.21.0 or later for both jobs.
 
 - A protocol 0.3.0 plugin may own `oauth2_authorization_code` types. Include
   the types, bindings and exact API, consent and token hosts in the plugin

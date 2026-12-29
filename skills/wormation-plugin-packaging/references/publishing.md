@@ -37,14 +37,19 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@f3bf2f977006d96d78c57eaafedcf94085103014 # v1.20.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca # v1.21.0
 ```
 
 Use the same reviewed commit for the standalone CI action and the reusable
-release workflow. [This revision](https://github.com/wormation/plugin-release-action/commit/f3bf2f977006d96d78c57eaafedcf94085103014)
-uses Wormation 0.73.0 for packing and independent verification, including
+release workflow. [This revision](https://github.com/wormation/plugin-release-action/commit/be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca)
+uses Wormation 0.77.0 for packing and independent verification, including
 `execution-metadata`, public GET lookups, `token_path` for OAuth types,
-scoped `choices:<key>` routes and up to four distinct parents per lookup.
+scoped `choices:<key>` routes and up to four distinct parents per lookup. It also accepts column mapping, OAuth
+lookups and plugin-owned OAuth types, which need 0.77.0+ on the whole fleet.
+Packages that pin the retired shared `google` provider fail packing: give
+the plugin its own Google credential or keep the older action pin.
+JavaScript and Python projects without `wit/node.wit` must commit the WIT
+digest in `sdk-wit.sha256`. For protocol 0.3.0 use the `wit-v3` digest.
 For `publicHost` routes, upgrade the server, editor and every worker to
 Wormation 0.71.0+ before installation. Execution metadata requires 0.73.0+
 throughout. Retired `approval` and `signed-response` operations fail packing.

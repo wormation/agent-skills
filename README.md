@@ -66,7 +66,7 @@ in the manifest and leave `credential` out of the guest's `fields` array.
 **Design a plugin form.** Start with [field types and widgets](skills/wormation-plugin-forms/references/fields.md)
 and [conditional fields](skills/wormation-plugin-forms/references/conditional-fields.md).
 The following examples require Wormation 0.77.0+ on the packer, CI verifier,
-server, editor and all workers. Release action v1.20.0 still packs with 0.73.0:
+server, editor and all workers. Release action v1.21.0 packs with 0.77.0:
 
 | What your plugin needs | Example |
 |---|---|
@@ -79,8 +79,8 @@ server, editor and all workers. Release action v1.20.0 still packs with 0.73.0:
 unbound node can offer a [public GET picker](skills/wormation-plugin-forms/references/choices-and-lookups.md#public-get-wormation-071).
 Approve the fixed host and each `choices:<field>` separately. A download
 node can keep its existing workflow capabilities. Pin both CI and the release
-workflow to [plugin-release-action v1.20.0](https://github.com/wormation/plugin-release-action/commit/f3bf2f977006d96d78c57eaafedcf94085103014)
-for the Wormation 0.73.0 packer and independent verifier.
+workflow to [plugin-release-action v1.21.0](https://github.com/wormation/plugin-release-action/commit/be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca)
+for the Wormation 0.77.0 packer and independent verifier.
 
 **Return API data directly.** Follow HTTP Request v2 for new HTTP integrations:
 an order is one item with `{{ $json.id }}`, and a top-level list of orders
