@@ -66,7 +66,7 @@ in the manifest and leave `credential` out of the guest's `fields` array.
 **Design a plugin form.** Start with [field types and widgets](skills/wormation-plugin-forms/references/fields.md)
 and [conditional fields](skills/wormation-plugin-forms/references/conditional-fields.md).
 The following examples require Wormation 0.77.0+ on the packer, CI verifier,
-server, editor and all workers. Release action v1.21.0 packs with 0.77.0:
+server, editor and all workers. Release action v1.22.0 packs with 0.78.0:
 
 | What your plugin needs | Example |
 |---|---|
@@ -79,8 +79,8 @@ server, editor and all workers. Release action v1.21.0 packs with 0.77.0:
 unbound node can offer a [public GET picker](skills/wormation-plugin-forms/references/choices-and-lookups.md#public-get-wormation-071).
 Approve the fixed host and each `choices:<field>` separately. A download
 node can keep its existing workflow capabilities. Pin both CI and the release
-workflow to [plugin-release-action v1.21.0](https://github.com/wormation/plugin-release-action/commit/be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca)
-for the Wormation 0.77.0 packer and independent verifier.
+workflow to [plugin-release-action v1.22.0](https://github.com/wormation/plugin-release-action/commit/27380dc8b9c828b758380b9efeb2ce707b4b221e)
+for the Wormation 0.78.0 packer and independent verifier.
 
 **Return API data directly.** Follow HTTP Request v2 for new HTTP integrations:
 an order is one item with `{{ $json.id }}`, and a top-level list of orders
@@ -159,7 +159,13 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.12.0
+## Use SDK 0.13.0
+
+[SDK 0.13.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.13.0)
+adds [OAuth 1.0a connections](skills/wormation-plugin-development/references/oauth1.md)
+and scoped lookups that serve several connection types. The worker signs each
+request, so the plugin never sees the secrets. Upgrade the packer, CI verifier,
+server, editor and all workers to Wormation 0.78.0+ before using either.
 
 [SDK 0.12.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.12.0)
 validates [column mapping lookups](skills/wormation-plugin-forms/references/column-mapping.md)
@@ -211,9 +217,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.12.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.12.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.12.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.13.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.13.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.13.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

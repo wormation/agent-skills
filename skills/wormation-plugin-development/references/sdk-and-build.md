@@ -1,6 +1,6 @@
 # SDK setup and builds
 
-Pins, imports and build flags per language. Applies to SDK 0.12.0, the current
+Pins, imports and build flags per language. Applies to SDK 0.13.0, the current
 release. Feature minimums are named where they are lower.
 
 ## Choose the version
@@ -18,6 +18,8 @@ SDK 0.9.0 accepts `token_path` in the connection helpers (Wormation 0.70.0+).
 SDK 0.10.0 validates public GET lookups (Wormation 0.71.0+).
 SDK 0.11.0 reads execution metadata on Wormation 0.73.0+.
 SDK 0.12.0 validates column mapping lookups and `a1Header` (Wormation 0.77.0+).
+SDK 0.13.0 adds `oauth1` connections and lookups shared by several connection
+types (Wormation 0.78.0+).
 Call Rust `guest_v3::execution_metadata(&origin)`, JavaScript `executionMetadata(origin)`
 from `@wormation/plugin-sdk/v3/metadata` or Python `execution_metadata(origin)`
 from `wormation_plugin_sdk.v3.metadata`.
@@ -29,18 +31,18 @@ an explicitly requested older SDK; use hand-written fields before 0.3.0.
 
 These commands target the default world:
 
-- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.12.0 --features guest,forms`.
+- **Rust (crates.io):** `cargo add wormation-plugin-sdk@=0.13.0 --features guest,forms`.
   `forms` is optional. For an existing `guest-v3` dependency keep `guest-v3`
   and add `forms` to its feature list. Keep `serde_json` as a direct
   dependency when using `json!`.
   For shared pins, update `[workspace.dependencies]`. Keep `Cargo.lock` in sync.
   Import `wormation_plugin_sdk::guest` and export with `guest::export!`.
-- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.12.0`.
+- **JavaScript (npm):** `npm install --save-exact @wormation/plugin-sdk@0.13.0`.
   Commit `package-lock.json`. Import guest helpers from `@wormation/plugin-sdk`
   and `witPath` from `@wormation/plugin-sdk/build` in Node only. Keep
   `wormation:*` external when bundling; pass `--wit "$wit" --world-name plugin --disable all`
   to jco with `wit` set to `witPath`.
-- **Python (PyPI):** `uv add wormation-plugin-sdk==0.12.0` updates `pyproject.toml`
+- **Python (PyPI):** `uv add wormation-plugin-sdk==0.13.0` updates `pyproject.toml`
   and `uv.lock`. Import `node, host, types, Err` from `wormation_plugin_sdk.guest`.
   In the build script, `import wormation_plugin_sdk as sdk` and pass
   `sdk.wit_path()` to `componentize-py -d`, `-w plugin` for the world and
@@ -91,7 +93,7 @@ declaration to `forms::with_lookup` (Rust), `f.withLookup` (JavaScript) or
 - **Wormation 0.62+:** use the editable string field's name as the key.
 - **Wormation 0.67+:** for [scoped routes](https://github.com/wormation/plugin-sdk/blob/v0.7.0/fixtures/declared-lookups.json),
   give each alternative a unique key. Set `target` to the string field,
-  `connection` to a bound credential type ID and `when` to allowed values of
+  `connection` to a bound credential type ID (or a list, 0.78+) and `when` to allowed values of
   preceding selects. Ensure only one route can match. Bracketed query names
   also require 0.67+, even on a single field-keyed route.
 
@@ -114,7 +116,7 @@ services, so a guest that imports WASI fails to load.
 ## Check the contract
 
 Use the installed WIT and bindings together. Compare `node.wit` with the
-matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.12.0/release.json):
+matching release's [release.json](https://github.com/wormation/plugin-sdk/releases/download/v0.13.0/release.json):
 `sha256` for `wit/`, `extensions["wit-v3"].sha256` for `wit-v3/`.
 An upgrade from 0.2.0 or later needs no change to a matching `sdk-wit.sha256`
 or `clock-wit.sha256`. Rebuild from the lockfile, run `python3 check.py`

@@ -36,6 +36,11 @@ values or secret defaults.
 | `header` | `header`, e.g. `X-Api-Key` | `value` (secret; default field name `api_key`) |
 | `basic` | — | `username` (public), `password` (secret) |
 | `oauth2_client_credentials` | fixed HTTPS `token_url`, or `token_path` below `service_url` (Wormation 0.70.0+, SDK 0.9.0+); optional `scope` | `client_id` (public), `client_secret` (secret) |
+| `oauth1` | Wormation 0.78.0+, SDK 0.13.0+ | `consumer_key` (public), `consumer_secret`, `token`, `token_secret` (secret), `signature_method` (public select) |
+
+For `oauth1`, `fields.signature_method` also takes `options` and `default`. It
+offers only HMAC-SHA256 unless you list `HMAC-SHA1` too. Explain where the
+service shows the four values. Up to seven `public_fields` remain.
 
 For a shop, store the URL, token and default store in Credentials. Ask for
 the SKU and optional store override on the node. Example build step:
@@ -73,7 +78,7 @@ The host handles secrets and authentication.
 Through Wormation 0.76.0, use a pinned provider for authorization code
 and keep manual IDs. The features below require 0.77.0+ on the packer,
 CI verifier, server, editor and all workers. Use protocol 0.3.0 with fixed hosts. Write the type in
-the manifest; SDK 0.12.0 `connection` presets cover other strategies.
+the manifest; SDK 0.13.0 `connection` presets cover other strategies.
 
 In the manifest's `[[credential_types]]` table, put the selector beside the
 client fields. Keep these out of the node's `fields`:

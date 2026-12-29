@@ -117,9 +117,9 @@ caller requests `sku`; for MCP supply the matching `lookupVariants` parents.
 Each alternative counts toward the limit of 16 lookups per kind, including
 built-in profiles. Keep manual SKU entry available without either grant.
 
-- Set `target`, `connection` (bound type ID) and nonempty `when` together.
-  Use actual option values from earlier selects. For the same target and
-  connection, each pair must have disjoint values on at least one shared
+- Set `target`, `connection` (bound type ID, or 2 to 16 IDs sharing the route on SDK 0.13.0
+  and Wormation 0.78+) and nonempty `when` together. Use option values from earlier selects.
+  Routes with the same target and a common connection need disjoint values on at least one shared
   selector. Never mix a plain route and scoped routes on one field.
 - Optional `scope` names an earlier string. With one whole `{scopeCode}`
   segment, `inherit` must name a public connection field. Blank inherits
@@ -157,7 +157,7 @@ Validate large forms in native tests, then serialize once to save descriptor fue
 For older SDKs check raw JSON with a compatible packer. See the [shared fixtures](https://github.com/wormation/plugin-sdk/blob/v0.10.0/fixtures/declared-lookups.json).
 
 Use `http` in the guest and `http`, `choices:id` in the manifest. Avoid overlapping profiles.
-Bind bearer, header, Basic or OAuth client credentials, or enable `http_credential` for native HTTP.
+Bind bearer, header, Basic, OAuth 1.0a (0.78+) or OAuth client credentials, or enable `http_credential` for native HTTP.
 
 Each action sends one GET under the saved connection's base URL. Count earlier
 literal string/select parents, selectors and optional inputs even when omitted.

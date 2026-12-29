@@ -68,7 +68,7 @@ The editor uses the first matching selector and its default. An actual field
 named `resourceAction` takes precedence. The derived key is never written to
 config. Read the selected resource and its own operation in the guest.
 
-SDK 0.12.0 validators check that referenced keys exist. The synthetic
+SDK 0.13.0 validators check that referenced keys exist. The synthetic
 `resourceAction` can fail that check. For SDK-validated forms use explicit
 conditions on real fields, or unique operation values like `task.close`
 and `team.add` in one select. Test combinations that should stay hidden:

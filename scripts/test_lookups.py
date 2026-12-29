@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.12.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.13.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
@@ -96,6 +96,26 @@ class CreatorExamples(unittest.TestCase):
         options = next(f["options"] for f in credential["fields"] if f["name"] == "access")
         self.assertEqual({o["value"] for o in options}, {p["value"] for p in auth["permissions"]})
         self.assertEqual(json.loads(examples("forms", "credential-forms")[0]), schema)
+
+    def test_oauth1_manifest_matches_the_sdk_preset(self):
+        manifest = tomllib.loads(examples("development", "oauth1", "toml")[0])
+        credential, = manifest["credential_types"]
+        binding, = manifest["credential_bindings"]
+        method = next(f for f in credential["fields"] if f["name"] == "signature_method")
+        spec = {key: credential[key] for key in ("id", "label", "expose", "test_path", "service_url")}
+        fragment = forms.connection({**spec, "kind": "oauth1", "kinds": binding["kinds"],
+                                     "fields": {"signature_method": {"options": method["options"]}}})
+        self.assertEqual(fragment, {key: manifest[key] for key in fragment})
+
+    def test_shared_lookup_needs_one_grant(self):
+        schema = documented_form("Scoped GET alternatives (SDK 0.7.0, Wormation 0.67+)")
+        schema["lookups"]["shop_product"]["connection"] = ["paas", "oauth1"]
+        self.assertEqual(forms.schema(schema), schema)
+        row = {"kind": "acme.shop", "schema": schema, "requires": ["http"], "automatic-retry": False}
+        self.assertEqual(lab.requirements(row), ["choices:cloud_product", "choices:shop_product", "http"])
+        schema["lookups"]["cloud_product"]["connection"] = ["saas", "oauth1"]
+        with self.assertRaises(ValueError):
+            forms.schema(schema)
 
     def test_pinned_provider_supplies_the_destination(self):
         row = {"kind": "acme.records", "schema": {}, "requires": ["http", "batch"]}

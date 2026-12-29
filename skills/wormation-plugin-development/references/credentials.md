@@ -80,6 +80,7 @@ Other strategies for the same `auth` key:
 |---|---|
 | Fixed scheme, e.g. `Token <key>` | `{ kind = "header", name = "Authorization", prefix = "Token ", value = "api_key" }` |
 | Secret in the URL path (protocol 0.3.0) | `{ kind = "secret_path", token = "key", prefix = "bot", path = "/sendMessage" }` |
+| OAuth 1.0a with existing tokens (0.78.0+) | `{ kind = "oauth1", … }`, see `oauth1.md` |
 | Complete webhook URL as secret (protocol 0.3.0) | `{ kind = "webhook", url = "key", paths = ["/api/webhooks"], query = "wait=true" }` |
 
 `header` accepts `X-` names, `Authorization` and `xc-token`. The two secret URL

@@ -42,7 +42,7 @@ so it does not test the grants.
 For a public lookup check `publicHost` against fixed hosts, the lack of
 credentials and the individual `choices:<field>` grant. Verify the size
 limit and private-address denial. Require Wormation 0.71.0+ throughout,
-including the independent verifier. Release action v1.21.0 uses 0.77.0.
+including the independent verifier. Release action v1.22.0 uses 0.78.0.
 Test the 2 MiB default. Only a public map on a kind with `http-body-10m`
 can request `bodyMiB: 10`. Verify that a download-only kind keeps its grants.
 
@@ -54,9 +54,10 @@ Check the local packer, CI build and independent verifier, editor, server and
 every worker. Plain connection routes need Wormation 0.62.0+. Scoped routes
 or bracketed parameter names require 0.67.0+, even for a single route.
 Four distinct parents require 0.68.0+, including optional parents. For public
-and connection routes pin both jobs to the reviewed [plugin-release-action v1.21.0 commit](https://github.com/wormation/plugin-release-action/commit/be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca)
+and connection routes pin both jobs to the reviewed [plugin-release-action v1.22.0 commit](https://github.com/wormation/plugin-release-action/commit/27380dc8b9c828b758380b9efeb2ce707b4b221e)
 or verify that a successor meets the same minimum. Column mapping,
 `a1Header` and OAuth lookups require 0.77.0+; v1.20.0 and older reject them.
+OAuth 1.0a types and shared lookups require 0.78.0+; v1.21.0 and older reject them.
 Check both CI jobs with the actual component and manifest before release.
 
 Have the operator review the route, projection and any selected account for each

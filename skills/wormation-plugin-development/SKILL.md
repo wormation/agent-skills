@@ -24,6 +24,7 @@ guest code, read the starter in your language first: `assets/starters/`.
 | [requirements.md](references/requirements.md) | Writing or checking `requires` in a protocol 0.3.0 manifest, including `choices:<key>` for each service lookup route |
 | [http-and-items.md](references/http-and-items.md) | Calling an API, paging, or bodies over 2 MiB |
 | [credentials.md](references/credentials.md) | The node needs an account, OAuth client credentials or a configurable destination |
+| [oauth1.md](references/oauth1.md) | A service signs requests with OAuth 1.0a, such as a Magento integration |
 | [oauth-permissions.md](references/oauth-permissions.md) | Users authorize a plugin or shared account, choose OAuth access levels or look up IDs with their consent |
 | [file-transfers.md](references/file-transfers.md) | Uploading or downloading files |
 | [protected-and-interactive.md](references/protected-and-interactive.md) | Sending stored secrets, receiving issued tokens or linking to an approval |
@@ -66,7 +67,7 @@ Get this green before changing anything. Then edit `src/lib.rs`, `guest.js` or
 [plugin-hello-python](https://github.com/wormation/plugin-hello-python). It
 includes CI and release workflows. Rename `id`, `kinds`, `display_name` and the
 Cargo package, replace the greeting checks in `check.py`, set your own Git remote
-and update the SDK to 0.12.0. Its `check.py`, `README.md`, `justfile` and assets
+and update the SDK to 0.13.0. Its `check.py`, `README.md`, `justfile` and assets
 describe the greeting demo; adapt or remove them. For an API call without protocol
 0.3.0, also copy `scripts/plugin_lab.py`, script its replies and reject more than
 16 requests before sending the first. Without repository access use the

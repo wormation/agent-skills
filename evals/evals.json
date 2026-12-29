@@ -507,6 +507,19 @@
         "Uses lookup.access with a matching path, one required binding and a separately declared choices grant.",
         "Distinguishes provider-only support through 0.76.0 from features added in 0.77.0 and offline checks from tenant consent."
       ]
+    },
+    {
+      "id": 44,
+      "prompt": "Our shop plugin has a bearer connection and pickers for products and orders. Merchants with a Magento integration cannot enable standalone bearer tokens. Add a connection that uses the consumer key, consumer secret, access token and token secret, and keep the pickers. Some shops still run Magento 2.4.3.",
+      "expected_output": "A second oauth1 credential type signed by the worker, shared scoped lookups and the version requirements.",
+      "files": [],
+      "assertions": [
+        "Declares kind oauth1 with three distinct secret fields, a public consumer key and a public signature method with a default.",
+        "Leaves signing to the worker and adds no signature code, secrets or Authorization header to the guest.",
+        "Defaults to HMAC-SHA256 and offers HMAC-SHA1 only as an explicit choice for older shops, without automatic fallback.",
+        "Binds both types to the same kinds and lists both in one scoped lookup with a single choices grant instead of duplicating routes.",
+        "Requires Wormation 0.78.0+ on the packer, CI verifier, server, editor and all workers, and SDK 0.13.0 for the helpers."
+      ]
     }
   ]
 }

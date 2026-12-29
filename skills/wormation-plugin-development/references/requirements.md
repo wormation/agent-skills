@@ -1,7 +1,7 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.77.0. Version 0.73.0 removed `approval` and `signed-response`. A declared lookup
+Wormation 0.78.0. Version 0.73.0 removed `approval` and `signed-response`. A declared lookup
 with four distinct parents requires 0.68.0+ across the toolchain and fleet.
 An OAuth type with `token_path` needs no value here, but 0.70.0+ throughout.
 
@@ -49,7 +49,7 @@ in the config schema and must appear in the manifest only.
 | `binary-upload-raw` | `uploadFormats` contains `raw` | `binary-upload` | 0.53 | Yes | 0.61+ |
 | `dependent-choices` | `dependsOn` on a select | — | 0.53 | No | Yes |
 | `lookup:<profile>:<field>[:<parent>]` | `lookup`, `lookupParent` on a string field | `http`, `http_credential = true`, no plugin-defined binding | 0.53 | Yes | 0.61+ |
-| `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth client credentials or native HTTP; no secret URL, protected HTTP or second plain route on that field | 0.62 | Yes | 0.62+ |
+| `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth 1.0a/OAuth client credentials or native HTTP; no secret URL, protected HTTP or second plain route on that field | 0.62 | Yes | 0.62+ |
 | `choices:<field>` | `lookups` with `publicHost` | One fixed DNS host, unbound kind, no workflow `http` required for choices. `bodyMiB: 10` needs `mapValues: true` and `http-body-10m`. | 0.71 | Yes | 0.71+ |
 | `choices:<key>` | Scoped `lookups` with `target`, `connection`, `when` | `http`, bound connection, disjoint selectors and a separate grant per route. Bracketed parameters also require 0.67+. | 0.67 | Yes | 0.67+ |
 | `callback-trigger` | `callbackTrigger` | Nothing else: no inputs, one `main` output, no credential, `automatic_retry = false` | 0.61 | Yes | 0.61+ |
@@ -68,6 +68,14 @@ server and all workers to Wormation 0.77.0+ before publishing.
   `expression: true` and `templateKeyValues: true`. Declare `expressions`
   for per-item rendering. `a1Header` needs 0.77.0+ workers and adds no
   separate manifest requirement.
+
+## Extensions in 0.78.0
+
+These add no requirement but need 0.78.0+ on the same tools and services.
+
+- `oauth1` credential types let the worker sign requests. They can also back `choices:<key>`.
+- `connection` in a scoped lookup may list 2 to 16 distinct bound types. The
+  route needs one grant and counts once toward the limit of 16.
 
 ## Protected HTTP
 
