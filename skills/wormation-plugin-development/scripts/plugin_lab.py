@@ -163,6 +163,16 @@ def public_host(host):
                     and not part.startswith("-") and not part.endswith("-") for part in host.split(".")))
 
 
+def lookup_target(field):
+    """Declared GETs fill a string or the ordered columns of a template mapper."""
+    if "lookup" in field or "lookupParent" in field:
+        return False
+    return field.get("type") == "string" or (
+        field.get("type") == "keyValue" and field.get("widget") == "columnMapping"
+        and field.get("expression") is True and field.get("templateKeyValues") is True
+    )
+
+
 def requirements(row):
     """Derive a 0.3.0 kind's manifest `requires` as the host does."""
     kind, schema, retry = row["kind"], row["schema"], row["automatic-retry"]
@@ -201,7 +211,7 @@ def requirements(row):
     if "lookups" in schema:
         routes = schema["lookups"]
         check("protectedHttp" not in schema and isinstance(routes, dict),
-              "lookups need a map of string fields and cannot use protected HTTP")
+              "lookups need a map of routes and cannot use protected HTTP")
         profiles = sum("lookup" in field for field in fields)
         check(profiles + len(routes) <= 16, "at most 16 lookups per kind")
         public = any(isinstance(r, dict) and "publicHost" in r for r in routes.values())
@@ -223,9 +233,18 @@ def requirements(row):
             else:
                 check(not {"mapValues", "bodyMiB"} & route.keys(), "mapValues and bodyMiB need publicHost")
             targets = [f for f in fields if f.get("name") == route.get("target", name)]
-            check(len(targets) == 1 and targets[0].get("type") == "string"
-                  and "lookup" not in targets[0] and "lookupParent" not in targets[0],
+            check(len(targets) == 1 and lookup_target(targets[0]),
                   f"invalid lookup target: {name}")
+            query = route.get("query", {})
+            check(isinstance(query, dict), f"lookups.{name}.query needs a parameter map")
+            for spec in query.values():
+                if isinstance(spec, dict) and "a1Header" in spec:
+                    parent = spec["a1Header"]
+                    matches = [f for f in fields if f.get("name") == parent]
+                    check(len(spec) == 1 and isinstance(parent, str) and len(matches) == 1
+                          and matches[0].get("type") in ("string", "select")
+                          and fields.index(matches[0]) < fields.index(targets[0]),
+                          f"lookups.{name}: a1Header needs one earlier string or select field")
             out.add(f"choices:{name}")
     if any("dependsOn" in field for field in fields):
         out.add("dependent-choices")
@@ -275,7 +294,7 @@ def advice(plugin, rows, manifest):
         if plugin.v3 and "http" in row["requires"] and "batch" not in row["requires"]:
             yield f"{row['kind']}: without batch, one execution may send only 16 requests"
         if plugin.v3 and "http" in row["requires"] and not any(
-                manifest.get(k) for k in ("hosts", "tenant_hosts", "hosts_from_credentials", "http_credential")):
+                manifest.get(k) for k in ("hosts", "tenant_hosts", "hosts_from_credentials", "http_credential", "requires_provider")):
             yield f"{row['kind']}: uses http, but the manifest has no destination"
 
 

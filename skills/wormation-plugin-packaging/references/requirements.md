@@ -43,16 +43,31 @@ in the config schema and must appear in the manifest only.
 | `github-api` | `forgeCredential: "githubApi"` | `required-http-credential` | 0.33 | Yes | 0.61+ |
 | `gitlab-api` | `forgeCredential: "gitlabApi"` | `required-http-credential` | 0.33 | Yes | 0.61+ |
 | `forgejo-api` | `forgeCredential: "forgejoApi"` | `required-http-credential` | 0.33 | Yes | 0.61+ |
-| `http-alternative` | `httpAlternative: true` | `http`, no transfers, required authorization-code bindings from one pinned provider at one origin | 0.33 | Yes | 0.61+ |
+| `http-alternative` | `httpAlternative: true` | `http`, no transfers, required authorization-code bindings at one fixed origin; pinned provider through 0.76.0 | 0.33 | Yes | 0.61+ |
 | `download-envelope` | `downloadEnvelope: true` | `binary-download` | 0.33 | No | 0.61+ |
 | `binary-upload-form-data` | `uploadFormats` contains `form-data` | `binary-upload` | 0.53 | Yes | 0.61+ |
 | `binary-upload-raw` | `uploadFormats` contains `raw` | `binary-upload` | 0.53 | Yes | 0.61+ |
 | `dependent-choices` | `dependsOn` on a select | — | 0.53 | No | Yes |
 | `lookup:<profile>:<field>[:<parent>]` | `lookup`, `lookupParent` on a string field | `http`, `http_credential = true`, no plugin-defined binding | 0.53 | Yes | 0.61+ |
-| `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth client credentials or native HTTP; no shared provider, secret URL, protected HTTP or second lookup on that field | 0.62 | Yes | 0.62+ |
+| `choices:<field>` | `lookups` keyed by string field | `http`, bound bearer/header/Basic/OAuth client credentials or native HTTP; no secret URL, protected HTTP or second plain route on that field | 0.62 | Yes | 0.62+ |
 | `choices:<field>` | `lookups` with `publicHost` | One fixed DNS host, unbound kind, no workflow `http` required for choices. `bodyMiB: 10` needs `mapValues: true` and `http-body-10m`. | 0.71 | Yes | 0.71+ |
 | `choices:<key>` | Scoped `lookups` with `target`, `connection`, `when` | `http`, bound connection, disjoint selectors and a separate grant per route. Bracketed parameters also require 0.67+. | 0.67 | Yes | 0.67+ |
 | `callback-trigger` | `callbackTrigger` | Nothing else: no inputs, one `main` output, no credential, `automatic_retry = false` | 0.61 | Yes | 0.61+ |
+
+## Unreleased extensions after 0.76.0
+
+These reuse existing requirements. Verify the packer, CI verifier, editor,
+server and workers support the specific feature before publishing.
+
+- `http-alternative` also accepts plugin-owned OAuth bindings. Leave
+  `http_credential` off. This grant does not authorize field lookups.
+- `choices:<key>` with authorization code requires `http`, one required
+  plugin or provider binding and a matching `auth.lookup` path. Shared
+  accounts need a live link. Other shared provider types remain ineligible.
+- `choices:<key>` can target a `keyValue` field with `widget: "columnMapping"`,
+  `expression: true` and `templateKeyValues: true`. Declare `expressions`
+  for per-item rendering. `a1Header` needs compatible workers and adds no
+  separate manifest requirement.
 
 ## Protected HTTP
 

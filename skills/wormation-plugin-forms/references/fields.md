@@ -30,6 +30,34 @@ and `placeholder` as the last argument or as keywords. Rust chains
 `.required(true)`, `.default_value(…)`, `.description(…)` and `.placeholder(…)`,
 then `.render()`.
 
+## Choose how a field appears
+
+Start with a supported field type. Add `widget` to the rendered JSON when
+you need a different control. Keep the underlying value type stable.
+
+```json
+{"fields":[
+  {"name":"includeArchived","label":"Include archived records","type":"boolean",
+   "widget":"checkbox","default":false,"runtimeExpression":false},
+  {"name":"zone","label":"Display time zone","type":"string",
+   "widget":"timezone","clearable":true,"runtimeExpression":false,
+   "description":"Leave blank to use UTC."}
+]}
+```
+
+- A boolean normally renders as a switch. Use `checkbox` for an explicit
+  opt-in. The guest still receives a boolean. Validate any required
+  confirmation against the current operation before executing it.
+- The current editor renders `timezone` as a searchable IANA time zone
+  picker. `clearable: true` adds a clear button that writes `""`. In this
+  example the guest must apply UTC on omission or `""` and validate other
+  names. A plugin receives no automatic flow-default option from the widget.
+  Treat this as an editor enhancement. Check the target editor and support
+  plain text input on older versions.
+- For ordered `keyValue` fields, choose ordinary pairs for repeated keys,
+  `columnFilters` for filter rows or `columnMapping` for values mapped to
+  ordered destination columns. The latter two require a post-0.76.0 editor.
+
 ## Stay within the schema rules
 
 - Pass the complete schema object, including existing metadata, to `schema`.

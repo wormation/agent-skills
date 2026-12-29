@@ -25,6 +25,83 @@ def documented_form(heading):
     return json.loads(re.search(r"```json\n(.*?)\n```", section, re.S)[1])
 
 
+def examples(skill, page, language="json"):
+    guide = SKILLS / f"wormation-plugin-{skill}/references/{page}.md"
+    return re.findall(rf"```{language}\n(.*?)\n```", guide.read_text(), re.S)
+
+
+class CreatorExamples(unittest.TestCase):
+    def test_form_controls(self):
+        for page in ("fields", "conditional-fields", "optional-settings", "column-filters"):
+            with self.subTest(page=page):
+                schema = json.loads(examples("forms", page)[0])
+                self.assertEqual(forms.schema(schema), schema)
+
+    def test_filters_render_per_item(self):
+        schema, config = map(json.loads, examples("forms", "column-filters"))
+        row = {"kind": "acme.list", "schema": schema, "requires": ["expressions"], "automatic-retry": False}
+        case = {"config": config, "inputs": {"main": [
+            {"column": "Priority", "expected": 0}, {"column": "Archived", "expected": False}]}}
+        host = lab.Host(case, row, {}, lab.requirements(row), True)
+        for index, item in enumerate(case["inputs"]["main"]):
+            filters = host._render("filters", SimpleNamespace(port="main", index=index))
+            self.assertEqual(filters[0], {"name": "Status", "value": "Open"})
+            self.assertEqual(filters[1]["name"], item["column"])
+            self.assertIs(filters[1]["value"], item["expected"])
+
+    def test_mapper_grant_and_saved_positions(self):
+        schema, config = map(json.loads, examples("forms", "column-mapping"))
+        row = {"kind": "acme.write", "schema": schema, "requires": ["http", "expressions"], "automatic-retry": False}
+        requires = lab.requirements(row)
+        self.assertEqual(requires, ["choices:columns", "expressions", "http"])
+        case = {"config": config, "inputs": {"main": [{"id": "A1"}]}}
+        host = lab.Host(case, row, {}, requires, True)
+        self.assertEqual(host._render("columns", SimpleNamespace(port="main", index=0)), [
+            {"name": "ID", "position": 0, "value": "A1", "match": True},
+            {"name": "Status", "position": 2, "value": "Open", "match": False},
+        ])
+        target = schema["fields"][-1]
+        for change in ({"widget": "columnFilters"}, {"expression": False},
+                       {"templateKeyValues": False}, {"lookupParent": "table"}):
+            with self.subTest(change=change), self.assertRaisesRegex(lab.Problem, "invalid lookup target"):
+                schema["fields"][-1] = {**target, **change}
+                lab.requirements(row)
+
+    def test_header_query_requires_a_literal_parent_field(self):
+        schema = json.loads(examples("forms", "column-mapping")[0])
+        row = {"kind": "acme.write", "schema": schema, "requires": ["http", "expressions"], "automatic-retry": False}
+        route = schema["lookups"]["columns"]
+        route["query"] = {"ranges": {"a1Header": "table"}}
+        self.assertEqual(lab.requirements(row), ["choices:columns", "expressions", "http"])
+        schema["fields"].append({"name": "late", "type": "string"})
+        for spec in ({"a1Header": "late"}, {"a1Header": "missing"}, {"a1Header": "columns"},
+                     {"a1Header": "table", "optional": True}):
+            route["query"]["ranges"] = spec
+            with self.subTest(spec=spec), self.assertRaisesRegex(lab.Problem, "a1Header"):
+                lab.requirements(row)
+
+    def test_oauth_picker_matches_manifest(self):
+        manifest = tomllib.loads(examples("development", "oauth-permissions", "toml")[0])
+        schema = json.loads(examples("development", "oauth-permissions")[0])
+        row = {"kind": "acme.records", "schema": forms.schema(schema), "requires": ["http"], "automatic-retry": False}
+        self.assertEqual(list(lab.manifest_problems(SimpleNamespace(v3=True), [row], manifest)), [])
+        credential, = manifest["credential_types"]
+        auth = credential["auth"]
+        fields, policy = map(tomllib.loads, examples("forms", "credential-forms", "toml"))
+        self.assertEqual(fields["fields"], credential["fields"])
+        self.assertEqual(policy, {key: auth[key] for key in ("permissions", "lookup")})
+        self.assertEqual(auth["lookup"]["path"], schema["lookups"]["folder"]["path"])
+        options = next(f["options"] for f in credential["fields"] if f["name"] == "access")
+        self.assertEqual({o["value"] for o in options}, {p["value"] for p in auth["permissions"]})
+        self.assertEqual(json.loads(examples("forms", "credential-forms")[0]), schema)
+
+    def test_pinned_provider_supplies_the_destination(self):
+        row = {"kind": "acme.records", "schema": {}, "requires": ["http", "batch"]}
+        plugin = SimpleNamespace(v3=True)
+        self.assertTrue(list(lab.advice(plugin, [row], {})))
+        self.assertEqual(list(lab.advice(plugin, [row], {"requires_provider": {"id": "records"}})), [])
+
+
 class ExecutionMetadata(unittest.TestCase):
     def test_retired_interactions(self):
         for caps, schema in [(["approval"], {}), (["http", "expressions"], {"signedResponse": True})]:

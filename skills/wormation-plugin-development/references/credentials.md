@@ -14,8 +14,8 @@ are named per feature.
 | A service account for selected kinds | `credential_types` and `credential_bindings` |
 | One account for several independent plugins | A credential provider and `requires_provider` |
 
-SDK 0.3.0 and later generate these fragments with `connection` and `provider`.
-Compare the output with the parsed manifest, then run `plugin pack`.
+Use `connection` and `provider` for supported presets. Write authorization-code
+types directly in the manifest. Check the parsed manifest with `plugin pack`.
 
 After installation an administrator approves each fixed host and each credential
 type. Until then the account is unavailable. The local CLI cannot test this.
@@ -134,7 +134,7 @@ credential ID and name never appear. With `service_url.path`, also read
 `config.credential.url`. Without `expose`, `credential` is absent.
 Remove duplicate URL or account fields from the node form.
 
-For OAuth services use
+For machine-to-machine OAuth use
 `auth = { kind = "oauth2_client_credentials", client_id = "client_id",
 client_secret = "client_secret", token_url = "https://auth.example.com/token",
 scope = "read" }` with a public `client_id` and secret `client_secret` field.
@@ -167,13 +167,12 @@ strategy changes the type's ID; labels, descriptions and placeholders don't.
 
 ## Use OAuth with user consent
 
-`oauth2_authorization_code` works only in a standalone credential provider with
-protocol 0.3.0 consumers. Use one type per service and scope, a fixed origin and
-`routes` such as `[{ method = "GET", path = "/files/v1" }]`. The host owns PKCE,
-consent and refresh. Check that the scope and a route cover the exact method and
-path of each request, uploads included; changing either needs a new provider
-version and pin. Development links can use it from Wormation 0.61: keep `provider.toml`
-beside the manifest or link the provider first, then authorize a `dev` account.
+Through Wormation 0.76.0 use a standalone provider with a fixed origin, one
+scope and explicit routes per type, and pin it from protocol 0.3.0 consumers.
+For development links (0.61+), supply `provider.toml` or link the provider first.
+Newer builds also support plugin-owned `oauth2_authorization_code` types,
+selectable access levels and dedicated GET lookups. Read `oauth-permissions.md`
+for a manifest and checks. The host owns PKCE, consent and refresh.
 
 To also accept an existing HTTP credential at the same origin, set
 `httpAlternative: true` and require `http-alternative`. Leave `http_credential` off.

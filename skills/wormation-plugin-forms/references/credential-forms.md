@@ -68,6 +68,68 @@ URL and **all** public fields. `public_fields` supports up to eight extra
 settings, with optional string defaults and `options` for a select.
 The host handles secrets and authentication.
 
+## Offer OAuth access levels and a field lookup
+
+Through Wormation 0.76.0, use a pinned provider for authorization code
+and keep manual IDs. The features below require newer tooling, server,
+editor and workers. Use protocol 0.3.0 with fixed hosts. Write the type in
+the manifest; SDK 0.11.0 `connection` presets cover other strategies.
+
+In the manifest's `[[credential_types]]` table, put the selector beside the
+client fields. Keep these out of the node's `fields`:
+
+```toml
+fields = [
+  { name = "client_id", label = "Client ID", secret = false },
+  { name = "client_secret", label = "Client secret", secret = true },
+  { name = "access", label = "Access", required = true, secret = false, default = "read", options = [{ value = "read", label = "Read only" }, { value = "edit", label = "Read and write" }] }
+]
+```
+
+In `[credential_types.auth]` use `kind = "oauth2_authorization_code"`,
+reference the two client field names, and set fixed HTTPS `authorization_url`
+and `token_url`. Replace fixed `scope` and `routes` with:
+
+```toml
+permissions = [
+  { value = "read", scope = "records.read", routes = [{ method = "GET", path = "/records" }] },
+  { value = "edit", scope = "records.edit", routes = [{ method = "GET", path = "/records" }, { method = "POST", path = "/records" }] }
+]
+lookup = { path = "/folders", access = ["read", "edit"] }
+```
+
+Match each option to one permission. Start with the least access that works.
+Each choice fixes its scopes and routes for the life of that credential.
+Use separate types if each permission needs independent approval.
+
+For the example above both scopes must already cover the folder picker.
+Declare one required binding, `http` in the guest and `http` plus
+`choices:folder` in the manifest. Use an editable string target:
+
+```json
+{"fields":[{"name":"folder","label":"Folder ID","type":"string"}],
+ "lookups":{"folder":{"path":"/folders","items":"/folders","label":["/name"],"value":"/id"}}}
+```
+
+- Match the path exactly. Omit `connection` and `publicHost`. A shared
+  provider account also needs a live link to the consumer.
+- For a fixed grant already covering the picker use `lookup = { path = "/folders" }`.
+  For a final parent ID such as `/books/{book}`, declare `book` earlier.
+  An optional `id_url_prefix` accepts links starting with the given HTTPS
+  prefix ending in `/`. Requests still go to the credential's API origin.
+- If all options need additional consent, replace the example lookup with
+  `lookup = { path = "/folders", scope = "folders.read" }`. Each option must
+  have one base scope. Use a fixed path outside guest GET routes. Omit
+  `access`, parent placeholders and URL prefixes in this case.
+- For supported Google OAuth endpoints and origins, the host can supply a
+  reusable client. Keep the conventional `client_id` and `client_secret`
+  names. Never embed credentials or recreate the app selector in node fields.
+
+Verify manual entry with lookup denied, a lookup allowed for only one
+access level, and the behavior after switching accounts. Changing permission
+requires a new credential. Authorizing the same credential again can renew
+consent for a missing lookup scope.
+
 ## Bind a shared account
 
 For independent plugins sharing accounts, define the fields and destination

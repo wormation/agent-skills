@@ -471,6 +471,42 @@
         "Explains the 2 MiB default and why the download-only kind cannot opt into 10 MiB without batched HTTP.",
         "Requires Wormation 0.71.0+ on the packer, independent verifier, server, editor and all workers."
       ]
+    },
+    {
+      "id": 41,
+      "prompt": "Our table plugin accepts a JSON payload. On a development build with column mapping, add a guided upsert mode using GET /tables/{table}/columns. Keep existing nodes working. How should the schema, manifest and guest handle removed or reordered columns?",
+      "expected_output": "A compatible mapping mode with lookup permissions, per-item rendering and safe writes.",
+      "files": [],
+      "assertions": [
+        "Preserves JSON on omission and uses initial for new nodes.",
+        "Declares a columnMapping keyValue field with templateKeyValues, expression, matchOperation and an ordered lookup.",
+        "Separates guest http and expressions from manifest choices:<key> and identifies version constraints.",
+        "Validates names and positions against current columns, preserves gaps and requires one usable match key for upsert."
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "I am building a Wormation read node. Let people filter by several columns using values from each input and add optional paging only for List. Show the plugin schema and guest checks. We still have installations on 0.76.0.",
+      "expected_output": "A version-aware form with column filters, optional settings and a fallback for older hosts.",
+      "files": [],
+      "assertions": [
+        "Uses columnFilters with keyValue, templateKeyValues and expression and renders per item.",
+        "Defines comparison rules, validates column names and handles empty filters and zero.",
+        "Groups optional static paging controls with optionGroup, runtimeExpression false and matching visibility.",
+        "Handles absent and null settings and gives a usable alternative for 0.76.0."
+      ]
+    },
+    {
+      "id": 43,
+      "prompt": "Our records plugin needs OAuth with read or edit access and a folder picker. Both permissions cover GET /folders. Show the manifest and guest schema for a current development build and explain what changes if we support Wormation 0.76.0.",
+      "expected_output": "A plugin-owned authorization-code type and matching picker with a separate compatibility path.",
+      "files": [],
+      "assertions": [
+        "Keeps access and client fields in the credential type, with fixed hosts and no embedded secrets.",
+        "Matches the public access selector to distinct permission scopes and method/path rules.",
+        "Uses lookup.access with a matching path, one required binding and a separately declared choices grant.",
+        "Distinguishes released provider-only support from unreleased features and offline checks from tenant consent."
+      ]
     }
   ]
 }

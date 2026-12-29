@@ -100,6 +100,12 @@ entry. Two keys targeting `sku` need two grants. Validate the routes with
 Test connection lookups with a saved connection and public lookups without
 one. Check denial after revocation and manual fallback in both cases.
 
+For a column mapper, test a saved `columns` array with a gap in its zero-based
+positions, a per-item value and a match key. The lab checks the lookup target
+and `a1Header` parent and renders the saved values. Use scripted API replies
+to test reordered or missing columns before a write. Check OAuth permissions
+and actual picker requests separately on a compatible installation.
+
 For scoped routes or bracketed parameters use Wormation 0.67+ throughout.
 For four distinct parents use SDK 0.8.0 and Wormation 0.68+ throughout.
 On a mixed fleet, check that the host blocks the lookup even when the user

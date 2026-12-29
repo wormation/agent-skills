@@ -1,6 +1,6 @@
 ---
 name: wormation-plugin-forms
-description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, paging, HTTP response options, ordered query parameters, expression templates, connection presets, shared provider bindings, searchable or dependent choices, credential-free public ID pickers, scoped service lookups, bracketed paging parameters and new widgets.
+description: Design and verify configuration forms for compiled Wormation WASM nodes. Use for credential picker placement, field order, SDK field builders, schema validation, conditional fields, defaults, Add option groups, column filters, column mapping and upserts, time zone pickers, paging, HTTP response options, ordered query parameters, expression templates, connection presets, OAuth access levels, shared provider bindings, searchable or dependent choices, public ID pickers, scoped service lookups, bracketed paging parameters and new widgets.
 license: MIT
 ---
 
@@ -19,10 +19,14 @@ Read a file only when its condition applies.
 | Read | When |
 |---|---|
 | [fields.md](references/fields.md) | Choosing a builder or property, fixing a schema error or changing a released form |
+| [conditional-fields.md](references/conditional-fields.md) | Set new-node defaults, disable choices or show and hide inputs by resource and operation |
+| [optional-settings.md](references/optional-settings.md) | Group optional controls under **Add option** and handle omitted or cleared settings |
+| [column-filters.md](references/column-filters.md) | Let users add column/value filters with per-item expressions |
 | [examples.md](references/examples.md) | Writing a form with operations, paging or a payload |
 | [choices-and-lookups.md](references/choices-and-lookups.md) | Options are searchable, depend on another field or come from a service, including routes selected by connection, operation or store |
+| [column-mapping.md](references/column-mapping.md) | Load destination columns, map inputs by name, choose a match column for upserts or handle changed headers |
 | [expressions.md](references/expressions.md) | A field accepts expressions or templates |
-| [credential-forms.md](references/credential-forms.md) | Defining account fields, sharing an account or configuring a protected action |
+| [credential-forms.md](references/credential-forms.md) | Defining account fields, selectable OAuth permissions, OAuth lookups, shared accounts or protected actions |
 
 ## Put credentials first
 
@@ -75,6 +79,11 @@ existing guest world on an SDK-only upgrade.
 Use a select for a fixed set, `string` for one line, `text` for several, `code`
 for JSON, `number`, `boolean` and `keyValue` for ordered rows. Put persistent
 help in `description` and an example in `placeholder`.
+
+Column mapping, `columnFilters`, `optionGroup` and `hideIf` require a newer
+editor than Wormation 0.76.0. For older targets use manual JSON for column
+mapping, ordinary template pairs for filters, inline optional controls
+and positive `showIf` conditions. Test the guest with saved configurations.
 
 ## Build the same form in each language
 

@@ -55,11 +55,16 @@ every worker. Plain connection routes need Wormation 0.62.0+. Scoped routes
 or bracketed parameter names require 0.67.0+, even for a single route.
 Four distinct parents require 0.68.0+, including optional parents. For public
 and connection routes pin both jobs to the reviewed [plugin-release-action v1.20.0 commit](https://github.com/wormation/plugin-release-action/commit/f3bf2f977006d96d78c57eaafedcf94085103014)
-or verify that a successor meets the same minimum.
+or verify that a successor meets the same minimum. **Exception:** column
+mapping, `a1Header` and OAuth lookups require newer, unreleased tooling.
+Check both CI jobs with the actual component and manifest before release.
 
 Have the operator review the route, projection and any selected account for each
 installed version. Withhold one grant, approve it and then revoke it. Check
-manual entry throughout, one GET per explicit lookup and only the ID saved.
+manual entry throughout and one GET per explicit lookup. A string field
+saves the selected ID. A column mapper saves only mapped columns and the
+match selection. Test missing and reordered headers, the fallback mode
+and compatibility with drafts that omit newer fields.
 Switch connection, operation and store; verify the approved route cannot
 authorize another route and stale results cannot cross scopes.
 A development link trusts its manifest and cannot verify installed grants.

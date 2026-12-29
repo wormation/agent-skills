@@ -1,8 +1,5 @@
 # Searchable, dependent and remote choices
 
-SDK 0.4.0 added searchable choices, dependent choices and built-in lookup
-helpers. The last two need protocol 0.3.0 and Wormation 0.53+.
-
 ## Pick the smallest option
 
 | Need | Use | Manifest requirement |
@@ -13,6 +10,7 @@ helpers. The last two need protocol 0.3.0 and Wormation 0.53+.
 | One connection GET per field (0.62+) | `lookups` keyed by field | `http`, `choices:<field>` |
 | GET routes by connection and operation (0.67+) | `lookups` keyed by route | `http`, `choices:<key>` per route |
 | Public GET on an unbound kind (0.71+) | `lookups` keyed by string field, one fixed `publicHost` | `choices:<field>` per route |
+| Ordered destination columns (unreleased) | `columnMapping` with a declared GET | `choices:<key>` plus the route's prerequisites |
 | Any other live data | A text field with help | None |
 
 ## Search operations locally
@@ -194,7 +192,9 @@ stale replies, revoked grants, manual IDs and expression mappings. Opening
 or saving a draft must issue zero requests. For MCP, check `lookupParents`
 and consent to `lookup_plugin_choices`. Omit `credential_id` only for `lookupPublicHost`.
 
+For OAuth authorization code (unreleased), use one required plugin or shared provider binding
+with a matching `auth.lookup` path. See `credential-forms.md`. Other shared accounts need manual entry.
 Use manual entry for POST, multiple requests, special headers, secret URLs, protected HTTP,
-shared providers, JSON fields and multi-select. Exclude side effects and secret output.
+JSON fields and multi-select. Exclude side effects and secret output.
 
 [Lookup reference](https://docs.wormation.com/wormation/latest/marketplace/plugins.html#_look_up_a_value_with_a_saved_connection)

@@ -63,6 +63,18 @@ credential binding, the editor shows one connection picker first, followed by
 Resource, Operation, required inputs and optional settings. Declare the binding
 in the manifest and leave `credential` out of the guest's `fields` array.
 
+**Design a plugin form.** Start with [field types and widgets](skills/wormation-plugin-forms/references/fields.md)
+and [conditional fields](skills/wormation-plugin-forms/references/conditional-fields.md).
+The following examples use features introduced after Wormation 0.76.0
+(unreleased). Check your target versions before adopting them:
+
+| What your plugin needs | Example |
+|---|---|
+| Load destination columns and match records for upserts | [Column mapping](skills/wormation-plugin-forms/references/column-mapping.md) |
+| Compare columns with values from each input item | [Column filters](skills/wormation-plugin-forms/references/column-filters.md) |
+| Keep paging and formatting controls under **Add option** | [Optional settings](skills/wormation-plugin-forms/references/optional-settings.md) |
+| Let users choose OAuth access and look up IDs | [Manifest, form and permission checks](skills/wormation-plugin-development/references/oauth-permissions.md) |
+
 **Look up public IDs without a connection.** On Wormation 0.71.0+ an
 unbound node can offer a [public GET picker](skills/wormation-plugin-forms/references/choices-and-lookups.md#public-get-wormation-071).
 Approve the fixed host and each `choices:<field>` separately. A download

@@ -19,7 +19,7 @@ Read a file only when its condition applies. A default package needs none.
 | Read | When |
 |---|---|
 | [sdk-upgrade.md](references/sdk-upgrade.md) | The SDK or protocol changed since the last release |
-| [credential-providers.md](references/credential-providers.md) | The package generates credential metadata or shares an account |
+| [credential-providers.md](references/credential-providers.md) | The package generates credential metadata, binds OAuth permissions, restricts consumer hosts or shares an account |
 | [requirements.md](references/requirements.md) | The manifest has `protocol = "0.3.0"` |
 | [release-checks.md](references/release-checks.md) | Releasing an integration that uses HTTP, scoped or field-based lookups, credentials, icons, protected requests or CI |
 | [publishing.md](references/publishing.md) | Setting up CI releases or publishing on GitHub, GitLab or Forgejo |

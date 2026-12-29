@@ -68,13 +68,42 @@ holds definitions and has no nodes to enable. Its destination
 and type approvals are separate from each consumer's authorization in the
 same tenant. Provider accounts outlive the last consumer.
 
+## Package authorization-code credentials
+
+Through Wormation 0.76.0, use a pinned provider and one fixed scope with
+explicit routes per type. The following extensions are unreleased. Check
+the packer and independent verifier as well as the target runtime. The
+0.73.0 binaries in release action v1.20.0 predate these features.
+
+- A protocol 0.3.0 plugin may own `oauth2_authorization_code` types. Include
+  the types, bindings and exact API, consent and token hosts in the plugin
+  manifest. Omit `--provider-manifest` for a standalone plugin. Keep PKCE,
+  token storage and refresh in the host.
+- For selectable permissions, compare the required public `access` option
+  values with `auth.permissions`. Require 2–32 distinct values and scope
+  sets, no fixed `auth.scope` or `auth.routes`, and routes covering any
+  connection test for every option. Changing the contract requires a new
+  package version. Document when users must create new credentials.
+- For OAuth lookups check one required binding per kind and identical paths
+  in `auth.lookup` and each `lookups` declaration. Use `http` in the guest,
+  `http` and `choices:<key>` per route in the manifest. Verify the extra
+  scope or list of eligible options. Shared accounts also require a live link.
+- To restrict a fixed-host provider consumer, add a top-level entry such as
+  `consumer_hosts = ["api.acme.example", "auth.acme.example"]` before any
+  TOML table. Require a nonempty subset of provider hosts covering every
+  bound type's API, authorization and token destinations. Omitting the list
+  requests all provider hosts. Keep the complete provider contract and pin.
+  Test packing with a required host removed; it must fail.
+- For new Google integrations use a plugin-owned credential. The shared
+  `google` provider is retired on these builds. Retain old packages and
+  account links for pinned releases.
+
 ## Verify a provider in CI
 
 For a data-only provider use `language: provider` or `auto` with a
 provider-aware action. For a dependent guest include `provider.toml` beside
 the manifest. Verify the canonical provider digest, not a hash of empty bytes.
-Authorization-code consumers require a standalone provider and exact scope
-and route bindings. Leave PKCE, consent and refresh to the host.
+Check the full provider definition even if a consumer narrows its hosts.
 
 On Wormation 0.61+ a development link can use a consumer: keep the pinned
 `provider.toml` beside its manifest, or link the provider's directory first.
