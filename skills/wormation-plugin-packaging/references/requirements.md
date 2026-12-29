@@ -1,7 +1,7 @@
 # Protocol 0.3.0 requirements
 
 Every value a manifest can list in `[execution."<kind>"].requires`. Applies to
-Wormation 0.73.0, which removed `approval` and `signed-response`. A declared lookup
+Wormation 0.77.0. Version 0.73.0 removed `approval` and `signed-response`. A declared lookup
 with four distinct parents requires 0.68.0+ across the toolchain and fleet.
 An OAuth type with `token_path` needs no value here, but 0.70.0+ throughout.
 
@@ -54,10 +54,10 @@ in the config schema and must appear in the manifest only.
 | `choices:<key>` | Scoped `lookups` with `target`, `connection`, `when` | `http`, bound connection, disjoint selectors and a separate grant per route. Bracketed parameters also require 0.67+. | 0.67 | Yes | 0.67+ |
 | `callback-trigger` | `callbackTrigger` | Nothing else: no inputs, one `main` output, no credential, `automatic_retry = false` | 0.61 | Yes | 0.61+ |
 
-## Unreleased extensions after 0.76.0
+## Extensions in 0.77.0
 
-These reuse existing requirements. Verify the packer, CI verifier, editor,
-server and workers support the specific feature before publishing.
+These reuse existing requirements. Upgrade the packer, CI verifier, editor,
+server and all workers to Wormation 0.77.0+ before publishing.
 
 - `http-alternative` also accepts plugin-owned OAuth bindings. Leave
   `http_credential` off. This grant does not authorize field lookups.
@@ -66,7 +66,7 @@ server and workers support the specific feature before publishing.
   accounts need a live link. Other shared provider types remain ineligible.
 - `choices:<key>` can target a `keyValue` field with `widget: "columnMapping"`,
   `expression: true` and `templateKeyValues: true`. Declare `expressions`
-  for per-item rendering. `a1Header` needs compatible workers and adds no
+  for per-item rendering. `a1Header` needs 0.77.0+ workers and adds no
   separate manifest requirement.
 
 ## Protected HTTP

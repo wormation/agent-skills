@@ -71,8 +71,8 @@ same tenant. Provider accounts outlive the last consumer.
 ## Package authorization-code credentials
 
 Through Wormation 0.76.0, use a pinned provider and one fixed scope with
-explicit routes per type. The following extensions are unreleased. Check
-the packer and independent verifier as well as the target runtime. The
+explicit routes per type. The following extensions require 0.77.0+ on
+the packer, independent verifier, server, editor and all workers. The
 0.73.0 binaries in release action v1.20.0 predate these features.
 
 - A protocol 0.3.0 plugin may own `oauth2_authorization_code` types. Include

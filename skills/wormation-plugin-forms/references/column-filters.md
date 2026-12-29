@@ -5,7 +5,7 @@ value. The editor adds **Add filter** and expression controls for both
 cells. The plugin defines comparison and combination rules. For operators
 other than equality, declare their meaning explicitly in the guest and form.
 
-This widget requires a post-0.76.0 editor. Use protocol 0.3.0 and declare
+This widget requires Wormation 0.77.0+. Use protocol 0.3.0 and declare
 `expressions` in the guest and manifest for per-item rendering. The widget
 itself needs no lookup permission.
 

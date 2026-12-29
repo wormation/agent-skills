@@ -498,14 +498,14 @@
     },
     {
       "id": 43,
-      "prompt": "Our records plugin needs OAuth with read or edit access and a folder picker. Both permissions cover GET /folders. Show the manifest and guest schema for a current development build and explain what changes if we support Wormation 0.76.0.",
+      "prompt": "Our records plugin needs OAuth with read or edit access and a folder picker. Both permissions cover GET /folders. Show the manifest and guest schema for Wormation 0.77.0 and explain what changes if we support Wormation 0.76.0.",
       "expected_output": "A plugin-owned authorization-code type and matching picker with a separate compatibility path.",
       "files": [],
       "assertions": [
         "Keeps access and client fields in the credential type, with fixed hosts and no embedded secrets.",
         "Matches the public access selector to distinct permission scopes and method/path rules.",
         "Uses lookup.access with a matching path, one required binding and a separately declared choices grant.",
-        "Distinguishes released provider-only support from unreleased features and offline checks from tenant consent."
+        "Distinguishes provider-only support through 0.76.0 from features added in 0.77.0 and offline checks from tenant consent."
       ]
     }
   ]

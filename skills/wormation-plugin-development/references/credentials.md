@@ -170,7 +170,7 @@ strategy changes the type's ID; labels, descriptions and placeholders don't.
 Through Wormation 0.76.0 use a standalone provider with a fixed origin, one
 scope and explicit routes per type, and pin it from protocol 0.3.0 consumers.
 For development links (0.61+), supply `provider.toml` or link the provider first.
-Newer builds also support plugin-owned `oauth2_authorization_code` types,
+Wormation 0.77.0+ also supports plugin-owned `oauth2_authorization_code` types,
 selectable access levels and dedicated GET lookups. Read `oauth-permissions.md`
 for a manifest and checks. The host owns PKCE, consent and refresh.
 

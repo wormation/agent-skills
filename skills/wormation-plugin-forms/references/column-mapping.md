@@ -5,11 +5,10 @@ destination column names in one GET. The editor lets users drag input fields
 or enter values and expressions. The guest implements the write and decides
 how to match existing records.
 
-**Compatibility (unreleased):** Wormation 0.76.0 lacks this widget.
-Use protocol 0.3.0 and check the packer, CI verifier, server,
-editor and all workers for support. SDK 0.11.0 lookup helpers require string
-targets. Use a compatible SDK or hand-written JSON checked by a compatible
-packer. Refresh older copies of `plugin_lab.py` if they reject the mapper.
+**Compatibility:** Use protocol 0.3.0 and upgrade the packer, CI verifier,
+server, editor and all workers to Wormation 0.77.0+. The form helpers in
+SDK 0.12.0 validate the mapper and `a1Header`. SDK 0.11.0 rejects both; there
+use hand-written JSON checked by a 0.77.0+ packer. Refresh older copies of `plugin_lab.py` if they reject the mapper.
 
 ## Declare the field and lookup
 

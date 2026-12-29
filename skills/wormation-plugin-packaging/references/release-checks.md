@@ -56,7 +56,8 @@ or bracketed parameter names require 0.67.0+, even for a single route.
 Four distinct parents require 0.68.0+, including optional parents. For public
 and connection routes pin both jobs to the reviewed [plugin-release-action v1.20.0 commit](https://github.com/wormation/plugin-release-action/commit/f3bf2f977006d96d78c57eaafedcf94085103014)
 or verify that a successor meets the same minimum. **Exception:** column
-mapping, `a1Header` and OAuth lookups require newer, unreleased tooling.
+mapping, `a1Header` and OAuth lookups require 0.77.0+. Release action v1.20.0
+still packs with 0.73.0; use a successor with 0.77.0+ tools for both jobs.
 Check both CI jobs with the actual component and manifest before release.
 
 Have the operator review the route, projection and any selected account for each

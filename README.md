@@ -65,8 +65,8 @@ in the manifest and leave `credential` out of the guest's `fields` array.
 
 **Design a plugin form.** Start with [field types and widgets](skills/wormation-plugin-forms/references/fields.md)
 and [conditional fields](skills/wormation-plugin-forms/references/conditional-fields.md).
-The following examples use features introduced after Wormation 0.76.0
-(unreleased). Check your target versions before adopting them:
+The following examples require Wormation 0.77.0+ on the packer, CI verifier,
+server, editor and all workers. Release action v1.20.0 still packs with 0.73.0:
 
 | What your plugin needs | Example |
 |---|---|
@@ -159,7 +159,13 @@ For local checks provide `wormation-server` on PATH or set
 build tools as listed in that template repository's README.
 You only need a running installation to test tenant upload, the editor and workers.
 
-## Use SDK 0.11.0
+## Use SDK 0.12.0
+
+[SDK 0.12.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.12.0)
+validates [column mapping lookups](skills/wormation-plugin-forms/references/column-mapping.md)
+and the `a1Header` parameter in the Rust, JavaScript and Python form helpers.
+Upgrade the packer, CI verifier, server, editor and all workers to Wormation
+0.77.0+ before using them.
 
 [SDK 0.11.0](https://github.com/wormation/plugin-sdk/releases/tag/v0.11.0)
 adds [execution metadata](skills/wormation-plugin-development/references/protocol-0.3.md)
@@ -205,9 +211,9 @@ dependency and lockfile together:
 
 | Registry | Exact SDK pin |
 | --- | --- |
-| crates.io | `cargo add wormation-plugin-sdk@=0.11.0 --features guest,forms` |
-| npm | `npm install --save-exact @wormation/plugin-sdk@0.11.0` |
-| PyPI | `uv add wormation-plugin-sdk==0.11.0` |
+| crates.io | `cargo add wormation-plugin-sdk@=0.12.0 --features guest,forms` |
+| npm | `npm install --save-exact @wormation/plugin-sdk@0.12.0` |
+| PyPI | `uv add wormation-plugin-sdk==0.12.0` |
 
 For an existing plugin, keep its guest bindings and WIT world:
 

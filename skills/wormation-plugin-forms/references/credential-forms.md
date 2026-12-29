@@ -71,9 +71,9 @@ The host handles secrets and authentication.
 ## Offer OAuth access levels and a field lookup
 
 Through Wormation 0.76.0, use a pinned provider for authorization code
-and keep manual IDs. The features below require newer tooling, server,
-editor and workers. Use protocol 0.3.0 with fixed hosts. Write the type in
-the manifest; SDK 0.11.0 `connection` presets cover other strategies.
+and keep manual IDs. The features below require 0.77.0+ on the packer,
+CI verifier, server, editor and all workers. Use protocol 0.3.0 with fixed hosts. Write the type in
+the manifest; SDK 0.12.0 `connection` presets cover other strategies.
 
 In the manifest's `[[credential_types]]` table, put the selector beside the
 client fields. Keep these out of the node's `fields`:

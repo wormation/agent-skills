@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.11.0"]
+# dependencies = ["wasmtime==45.0.0", "wormation-plugin-sdk==0.12.0"]
 # ///
 """Check the documented picker against the released SDK and the manifest tool."""
 import json
@@ -51,6 +51,7 @@ class CreatorExamples(unittest.TestCase):
 
     def test_mapper_grant_and_saved_positions(self):
         schema, config = map(json.loads, examples("forms", "column-mapping"))
+        self.assertEqual(forms.schema(schema), schema)
         row = {"kind": "acme.write", "schema": schema, "requires": ["http", "expressions"], "automatic-retry": False}
         requires = lab.requirements(row)
         self.assertEqual(requires, ["choices:columns", "expressions", "http"])
@@ -73,6 +74,7 @@ class CreatorExamples(unittest.TestCase):
         route = schema["lookups"]["columns"]
         route["query"] = {"ranges": {"a1Header": "table"}}
         self.assertEqual(lab.requirements(row), ["choices:columns", "expressions", "http"])
+        self.assertEqual(forms.schema(schema), schema)
         schema["fields"].append({"name": "late", "type": "string"})
         for spec in ({"a1Header": "late"}, {"a1Header": "missing"}, {"a1Header": "columns"},
                      {"a1Header": "table", "optional": True}):

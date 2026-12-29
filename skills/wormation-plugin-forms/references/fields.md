@@ -1,7 +1,7 @@
 # Field builders and schema rules
 
 Which builder or property to use and what the host accepts. Builders need
-SDK 0.3.0 or later; current is 0.11.0. Hand-written JSON needs the same host
+SDK 0.3.0 or later; current is 0.12.0. Hand-written JSON needs the same host
 support as the equivalent generated fields.
 
 ## Choose a builder
@@ -56,7 +56,7 @@ you need a different control. Keep the underlying value type stable.
   plain text input on older versions.
 - For ordered `keyValue` fields, choose ordinary pairs for repeated keys,
   `columnFilters` for filter rows or `columnMapping` for values mapped to
-  ordered destination columns. The latter two require a post-0.76.0 editor.
+  ordered destination columns. The latter two require Wormation 0.77.0+.
 
 ## Stay within the schema rules
 

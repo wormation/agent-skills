@@ -1,8 +1,8 @@
 # Group optional settings under Add option
 
 Use `optionGroup` for settings that users rarely change, such as paging or
-output formatting. This is an editor feature introduced after Wormation
-0.76.0. It adds no manifest capability.
+output formatting. This editor feature requires Wormation
+0.77.0+. It adds no manifest capability.
 
 ```json
 {"fields":[

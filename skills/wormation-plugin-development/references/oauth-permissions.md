@@ -6,9 +6,9 @@ account. For a service authenticating as itself, use `oauth2_client_credentials`
 **Choose the target first.** Through Wormation 0.76.0, define the account
 in a standalone provider and pin it from protocol 0.3.0 consumers. Use one
 fixed scope and route list per type. Plugin-owned authorization code,
-selectable permissions, OAuth lookups and `consumer_hosts` are unreleased.
-Check the packer, CI verifier, server, editor and workers before adopting
-them. Keep the existing package and pin available for older workflows.
+selectable permissions, OAuth lookups and `consumer_hosts` require 0.77.0+
+on the packer, CI verifier, server, editor and all workers. Upgrade every
+worker before approving a type with selectable permissions. Keep the existing package and pin available for older workflows.
 
 ## Write the manifest
 
